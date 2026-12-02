@@ -187,6 +187,24 @@ publiceren. Onze code moet daar exact mee sporen:
      `src/cron_vangnet.py` voor (taak op de pc, start zelf een run na
      45 min stilte, alleen 08:00-22:00, eerst een proefdag); voor BE
      nog niets besloten.
+     **Wekker LIVE sinds 2/12 20:01 (gebouwd door de centrale chat "AI
+     werkplek bouwplan-nieuw", Peters ja):** Railway-dienst
+     artistic-motivation > github-wekker tikt elke 5 min en stuurt op 24
+     vaste Amsterdamse tijden een workflow_dispatch naar `reprice.yml`
+     (ref main), alleen als er geen run queued/in_progress is. BE-tijden =
+     NL + 5 min: 08:10 08:40 09:10 09:40 10:10 10:40 11:10 11:40 12:10
+     12:40 13:10 13:40 14:10 15:10 15:40 16:10 17:10 17:40 18:40 19:10
+     19:40 20:25 20:55 21:25 (Channable importeert 07:45-21:15 elke ~30
+     min; een run duurt < 1 min). Eerste BE-start 20:25:23, run
+     46951656672, geslaagd (gecontroleerd). Eigen sleutel "github-wekker"
+     (Peter, alleen Actions R/W op beide repo's, geldig tot 1-12-2027);
+     de `.env`-sleutel van deze map wordt er niet voor gebruikt. Logregels
+     in Railway: "[BE hh:mm] gestart: HTTP 204" / "al gestart" / "er loopt
+     nog een run" / "FOUT". De cron in `reprice.yml` draait voorlopig
+     naast de wekker; **eruit halen pas na de proef (bordtaak 7/12) en
+     met Peters ja (gaat live).** De concurrency-regel staat er al.
+     NB: de Actions-API-filter `created=>=...` liep op 2/12 achter (gaf 0
+     runs terwijl de run al bestond); bij twijfel de run op id opvragen.
    - **Rode mail zónder log (gezien 5/10 21:43):** de run staat op
      "failure", de job op "cancelled", er zijn geen stappen en geen
      logbestanden, en de volgende run blijft op "queued" hangen. Dan heeft
