@@ -1,15 +1,5 @@
 [
   {
-    "task": "probe_check",
-    "started": "2026-11-17T12:15:02",
-    "duration_s": 1,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[DONE] No probes currently in progress"
-    ]
-  },
-  {
     "task": "sync",
     "started": "2026-11-17T14:15:02",
     "duration_s": 512,
@@ -777,6 +767,16 @@
       "[CACHE] Kopie van de feed bewaard op GitHub (5222 klantprijzen): ok",
       "[DONE] Verhoogd: 3 artikelen (+EUR10.71 per verkoopcyclus) | ongemoeid: 108 | overgeslagen (concurrent niet trager): 26 | check mislukt: 12",
       "[DONE] Overgeslagen per levertijd-oordeel: gelijk 12, sneller 12, onbekend 2"
+    ]
+  },
+  {
+    "task": "probe_check",
+    "started": "2026-12-02T12:15:01",
+    "duration_s": 1,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[DONE] No probes currently in progress"
     ]
   }
 ]
