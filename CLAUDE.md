@@ -172,6 +172,21 @@ publiceren. Onze code moet daar exact mee sporen:
      ook ná 15:00 niets komt. Idee (nog niet gedaan, Peters keuze): bij de
      wintertijd-aanpassing de minuten :05/:35 verschuiven naar minder
      drukke minuten en meten of de vertraging kleiner wordt.
+     **Update 2/12 (gemeten op verzoek van NL, 2208 geplande runs 1/9-2/12,
+     `created_at` via de Actions-API):** de vertraging groeit gestaag.
+     September ~4 uur (mediaan), oktober 4-6, half november 7, eind
+     november 8-10. Geplande runs tussen 08:00 en 22:00: ~20 per dag in
+     september, 8-13 eind november, op 30/11 maar 3 (niets geplands
+     tussen 02:55 en 21:07). De runs van 1/12 liepen pas op 2/12 van 05:14
+     tot 17:07; die van 2/12 waren om 18:52 nog niet begonnen. Alles
+     geslaagd, geen verkeerde prijzen. NL ziet exact hetzelfde. Overdag
+     draaien bij BE dan alleen de eigen pc-taken: ochtendrun 09:00
+     (uploadt zelf), optimize 10:47 en sync 14:22 (dispatchen elk een
+     run). "Wel dispatchen na 15:00" hierboven geldt dus niet meer als
+     vuistregel: het is nu de normale toestand. NL stelde Peter op 2/12
+     `src/cron_vangnet.py` voor (taak op de pc, start zelf een run na
+     45 min stilte, alleen 08:00-22:00, eerst een proefdag); voor BE
+     nog niets besloten.
    - **Rode mail zónder log (gezien 5/10 21:43):** de run staat op
      "failure", de job op "cancelled", er zijn geen stappen en geen
      logbestanden, en de volgende run blijft op "queued" hangen. Dan heeft
