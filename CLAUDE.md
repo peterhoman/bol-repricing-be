@@ -53,7 +53,17 @@ oppakt.
   het niet nodig. **Peters besluit: we laten het zo.** Niet opnieuw
   voorstellen tenzij Peter er zelf over begint.
 - `.env` in deze map: `GITHUB_TOKEN` (fine-grained PAT, alleen deze repo,
-  Contents/Workflows/Actions R&W, geen vervaldatum) + `GITHUB_REPO`
+  Contents/Workflows/Actions R&W) + `GITHUB_REPO`. **Sleutel verloopt
+  1-12-2027** (op 3/12/2026 met Peter vernieuwd via "Token opnieuw
+  genereren", rechten ongewijzigd; daarvóór had hij geen vervaldatum).
+  Vernieuwen: GitHub → Settings → Fine-grained tokens → bol-repricing-be →
+  "Token opnieuw genereren" (oude stopt direct!) → kopiëren →
+  `sleutel_invullen.bat` dubbelklikken → na `GITHUB_TOKEN=` plakken →
+  opslaan. Doen buiten de taaktijden (niet rond 09:00/10:45/12:15/14:15).
+  Peter nooit een schermafbeelding van de sleutel laten sturen (gebeurde
+  3/12, sleutel daarom direct nog een keer vernieuwd). De cloud gebruikt
+  deze sleutel niet (die heeft de ingebouwde Actions-sleutel); de wekker
+  heeft zijn eigen sleutel "github-wekker".
 
 ## Prijsformules (ALLEEN voor dit BE-account!)
 
