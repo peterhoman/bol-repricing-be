@@ -111,7 +111,18 @@ publiceren. Onze code moet daar exact mee sporen:
 ## Architectuur
 
 1. **Cloud (stateless):** GitHub Actions (`.github/workflows/reprice.yml`)
-   draait `src/github_action_reprice.py` — 24 cron-runs per dag, elk ~5 min ná
+   draait `src/github_action_reprice.py`.
+   **SINDS 7/12/2026 GEEN CRON MEER in `reprice.yml` (Peters ja).** De
+   runs komen alleen nog via workflow_dispatch: de Railway-wekker
+   ("github-wekker", 24 vaste Amsterdamse tijden 08:10-21:25) en de
+   pc-taken (optimize 10:45, sync 14:15). Wekker-proef 2-7/12: 107 van
+   107 op tijd. Reden: GitHub startte de geplande runs 8-21 uur te laat,
+   en cron + wekker samen gaven dubbele €0,50-stappen. Gevolg: de
+   zomer/wintertijd-omzetting van de cron (hieronder) vervalt; de wekker
+   rekent zelf in Amsterdamse tijd. Komen er overdag geen runs meer: eerst
+   de wekker nakijken (Railway-logs, centrale chat "AI werkplek
+   bouwplan-nieuw"), dan pas zelf dispatchen. Hieronder de oude situatie —
+   24 cron-runs per dag, elk ~5 min ná
    een Channable-importslot (sloten: 07:45–21:15 Amsterdam, elke ~30 min,
    identiek aan het NL-project). Leest CSV/state/frozen van GitHub, doet één
    verlaagstap van €0,50 (of €10 bij big-gap), klemt op de bodem, genereert en
@@ -871,8 +882,9 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    signaleert het en de eerstvolgende cloud-run corrigeert het.
 5. ~~In de herfst het cron-schema 1 uur schuiven~~ **GEDAAN 26/10** (elk
    UTC-uur +1, 24/24 gecontroleerd tegen de labels; NL-instructie
-   `instructie-BE-wintertijd.md`). Volgende keer: 28 maart 2027, elk
-   UTC-uur −1.
+   `instructie-BE-wintertijd.md`). ~~Volgende keer: 28 maart 2027, elk
+   UTC-uur −1.~~ **Vervallen 7/12: er staat geen cron meer in
+   `reprice.yml` (wekker neemt het over).**
 
 ### Samenwerking NL/BE
 
