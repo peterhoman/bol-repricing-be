@@ -178,6 +178,22 @@ publiceren. Onze code moet daar exact mee sporen:
      zonder netwerk op 21/10: 4 retry-reeksen + 6 cache-gevallen allemaal
      goed. `[FEED]`/`[CACHE]` staan in de prefix-lijst van
      `scheduled_run.py`, dus de regel is in `automation_log.json` te zien.
+   - **Geen tweede feed-download meer (7/12, van NL, Peters ja in deze
+     chat):** `generate_reprice_xml` haalde de feed tot 7/12 nóg een keer
+     op (zonder retry, zonder kopie), waardoor de bewaarde feed hierboven
+     in de praktijk niet hielp. Nu bewaart `load_bliving_feed` de bytes
+     (`self.bliving_feed_bytes`) en bouwt de XML daaruit. Draait de run op
+     de kopie, dan is de basis de vorige `repricing_current.xml`
+     (Contents-API) met elk niet-aangepast artikel terug op zijn
+     ORIGINELE klantprijs uit de kopie (anders blijft een oude verlaging
+     hangen); producten zonder EAN (~30) blijven ongemoeid. Logregel
+     `[XML] B-Living onbereikbaar: opgebouwd uit ...` (staat in de
+     prefix-lijst). Lukt ook dat niet → `False`, en dan uploaden
+     `match_competitor_prices` (ochtendrun) en `run_repricing_loop` NIETS
+     meer (tot 7/12 zetten ze dan het oude bestand uit `output/` online
+     → prijzen terug). Getest 7/12: 13/13 zonder netwerk; met echte
+     gegevens (5240 producten, 287 aanpassingen) zijn oude manier, nieuwe
+     manier en noodversie met de echte kopie byte-voor-byte gelijk.
    - **Geplande cloud-runs komen structureel 2,5-5 uur te laat (gemeten
      20/10 over 8/9 t/m 19/10):** GitHub start de cron van 08:05 pas rond
      13:00-15:00 en de laatste van 21:20 rond middernacht; alle ~24 runs

@@ -235,6 +235,7 @@ def run(task_name):
     # progress noise.
     interesting = [ln.strip() for ln in output.splitlines()
                    if ln.strip().startswith(("[CSV]", "[MATCH]", "[DONE]", "[PROBE]", "[KEPT]", "[VAKANTIE]", "[WINKEL DICHT]", "[FEED]", "[CACHE]",
+                                             "[XML] B-Living", "[XML] Maken",
                                              "[REVERTED]", "[AUTO]", "[ERROR]", "[STOP]",
                                              "[GEWEIGERD]", "[LET OP]", "[AUDIT]",
                                              "[FLOOR]", "[WARN]", "TIMEOUT", "CRASH"))]

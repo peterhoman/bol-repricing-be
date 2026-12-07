@@ -155,6 +155,11 @@ class RepricingEngine:
         self.price_history = {}
         self.bliving_klantprijzen = {}
         self.bliving_titels = {}
+        # Raw bytes of the B-Living feed as downloaded by load_bliving_feed().
+        # generate_reprice_xml() builds the XML from these instead of
+        # downloading the feed a second time (7 Dec, from NL). None when the
+        # run is working from the saved copy (bliving_cache.json).
+        self.bliving_feed_bytes = None
         self.load_products()
         self.load_bliving_feed()
 
@@ -316,6 +321,7 @@ class RepricingEngine:
                 return self._load_bliving_cache("lege feed")
 
             print(f"   Loaded {len(self.bliving_klantprijzen)} klantprijzen from B-Living")
+            self.bliving_feed_bytes = response.content
             self._save_bliving_cache()
             return True
         except Exception as e:
@@ -484,14 +490,49 @@ class RepricingEngine:
 
         Adjustments dict contains EAN -> NEW_KLANTPRIJS
         Channable will recalculate selling price using its formula
+
+        7 Dec (from NL, commit 8681915a there; Peters ja in de BE-chat): this
+        used to download the B-Living feed a SECOND time, without retries and
+        without the saved-copy fallback. When B-Living hiccuped between the
+        two downloads (or was down and the run worked from bliving_cache.json)
+        no XML came out and the run failed. Now:
+        - feed loaded normally -> build from the bytes load_bliving_feed()
+          already has (byte-for-byte the same result as before);
+        - run on the saved copy -> base is the previous repricing_current.xml
+          (Contents API, always fresh), with every non-adjusted article reset
+          to its ORIGINAL klantprijs from the copy. Otherwise an old price
+          reduction would stay in the feed. Products without an EAN (~30 in
+          B-Living's feed) are left untouched: the copy is keyed by EAN, so
+          they would all get the same price.
+        Returns False if no base is available; callers must then NOT upload.
         """
         print(f"\n[XML] Generating repricing XML...")
 
         try:
-            # Download original B-Living feed
-            feed_url = "https://www.b-living.eu/feeds/product-feed-15003253-bbed70ea1f95308232732fe3b662e36f2fab51359cce3fc9ff7e33cac2ef9b07.xml"
-            response = requests.get(feed_url, timeout=30)
-            root = ET.fromstring(response.content)
+            if self.bliving_feed_bytes:
+                root = ET.fromstring(self.bliving_feed_bytes)
+            else:
+                repo = os.getenv("GITHUB_REPO", "peterhoman/bol-repricing-be")
+                url = f"https://api.github.com/repos/{repo}/contents/repricing_current.xml"
+                r = requests.get(url, headers=self._fresh_headers(url), timeout=60)
+                if r.status_code != 200:
+                    print(f"   [XML] B-Living onbereikbaar en vorige repricing_current.xml niet leesbaar (HTTP {r.status_code}) - geen XML")
+                    return False
+                root = ET.fromstring(r.content)
+                teruggezet = 0
+                niet_in_kopie = 0
+                for product in root.findall('product'):
+                    ean = (product.findtext('ean', '') or '').strip()
+                    if not ean or ean in adjustments:
+                        continue
+                    if ean in self.bliving_klantprijzen:
+                        klantprijs_elem = product.find('klantprijs')
+                        if klantprijs_elem is not None:
+                            klantprijs_elem.text = f"{self.bliving_klantprijzen[ean]:.2f}"
+                            teruggezet += 1
+                    else:
+                        niet_in_kopie += 1
+                print(f"   [XML] B-Living onbereikbaar: opgebouwd uit vorige repricing_current.xml + bewaarde klantprijzen ({teruggezet} teruggezet naar origineel, {niet_in_kopie} niet in de bewaarde kopie)")
 
             # Modify klantprijs for adjusted articles
             for product in root.findall('product'):
@@ -1436,8 +1477,13 @@ class RepricingEngine:
         output_dir = Path(__file__).resolve().parent.parent / "output"
         output_dir.mkdir(exist_ok=True)
         xml_path = str(output_dir / "repricing_current.xml")
-        self.generate_reprice_xml(xml_path, adjustments)
-        self.upload_to_github(xml_path, "repricing_current.xml")
+        # Only upload when the XML was actually (re)generated: otherwise the
+        # stale file from an earlier run in output/ would go online and roll
+        # prices back (7 Dec, from NL).
+        if self.generate_reprice_xml(xml_path, adjustments):
+            self.upload_to_github(xml_path, "repricing_current.xml")
+        else:
+            print("   [XML] Maken mislukt - NIET geüpload (vorige feed blijft staan)")
 
         if newly_won or frozen_lifted:
             self.upload_json_to_github(frozen, "frozen.json")
@@ -1565,10 +1611,12 @@ class RepricingEngine:
                 # Create output dir if needed
                 Path("C:\\Users\\Avantius\\Documents\\bol-repricing-be\\output").mkdir(exist_ok=True)
 
-                self.generate_reprice_xml(xml_path, adjustments)
-
-                # Auto-upload to GitHub (always same filename, Channable URL never changes)
-                self.upload_to_github(xml_path, "repricing_current.xml")
+                # Auto-upload to GitHub (always same filename, Channable URL never changes),
+                # but only when the XML was actually generated (7 Dec, from NL).
+                if self.generate_reprice_xml(xml_path, adjustments):
+                    self.upload_to_github(xml_path, "repricing_current.xml")
+                else:
+                    print("   [XML] Maken mislukt - NIET geüpload (vorige feed blijft staan)")
 
                 print(f"\n✓ XML ready: repricing_current.xml (iteration {iteration})")
                 print(f"✓ Uploaded to GitHub as repricing_current.xml")
