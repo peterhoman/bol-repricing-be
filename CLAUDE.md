@@ -24,6 +24,19 @@ oppakt.
   `https://raw.githubusercontent.com/peterhoman/bol-repricing-be/main/repricing_current.xml`
 - B-Living leveranciersfeed (zelfde als NL-project):
   `https://www.b-living.eu/feeds/product-feed-15003253-bbed70ea1f95308232732fe3b662e36f2fab51359cce3fc9ff7e33cac2ef9b07.xml`
+- **NIEUW FEEDADRES VANAF 4 JANUARI 2027 ('s ochtends):** B-Living is
+  gefuseerd en krijgt een nieuwe website (Bas belde Peter 9/12; inhoud
+  zou gelijk blijven). Stappenplan komt van de centrale chat "AI werkplek
+  bouwplan-nieuw". Het adres staat op één plek: `feed_url` in
+  `load_bliving_feed` (`src/phase2_repricing.py`); wisselen = die regel +
+  pushen = meteen live (Peters ja). Advies BE (9/12): eerst oud en nieuw
+  vergelijken met een leesscript (aantal, veldnamen, EAN-overlap, prijs per
+  EAN), geen "oud als reserve" (oud adres kan verouderde voorraad blijven
+  geven → oververkoop). Grootste risico: `klantprijs` met andere betekenis
+  (bv. incl. btw) — dat merkt het script niet. Optioneel idee, niet
+  besloten: veiligheidscheck die bij grote afwijking t.o.v. de bewaarde
+  kopie de kopie gebruikt. Let ook op de foto-links (b-living.eu/media)
+  die via onze XML naar Channable gaan.
 - **B-Living-feed filtert zelf op voorraad ≥ 6 (gemeten 10/9):** van 5438
   artikelen is de laagste voorraad 6, geen enkel artikel op 1-5. Een artikel
   dat "uit de feed verdwijnt" is dus meestal NIET uit het assortiment, maar
