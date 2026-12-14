@@ -85,6 +85,10 @@ oppakt.
   49350570243 (18:40): groen, "BLIVING_FEED_URL niet ingesteld - vaste
   adres" (klopt: BE-geheim nog niet gezet, hoeft vóór 4/1), 5284
   klantprijzen, audit schoon, XML geüpload.
+  **Geheim + .env gezet 14/12 ~19:00** (met Peter; waarde = huidige
+  adres). Run 49356807925 (19:10): env toont "***", geen "niet
+  ingesteld"-regel meer, 5284 klantprijzen, adres 0× in het log. Op 4/1
+  dus alleen geheim én .env-regel aanpassen, geen code.
   **Een afgekeurde feed geeft GEEN mislukte run en dus geen mail** — in de
   ochtendcontrole (zeker op 4/1) zoeken naar `[FEED] Feed AFGEKEURD` en
   `[FEED] B-Living onbereikbaar` in `automation_log.json` en de Actions-logs.
