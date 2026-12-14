@@ -37,6 +37,20 @@ oppakt.
   besloten: veiligheidscheck die bij grote afwijking t.o.v. de bewaarde
   kopie de kopie gebruikt. Let ook op de foto-links (b-living.eu/media)
   die via onze XML naar Channable gaan.
+  **Antwoorden van Bas (via centrale chat, 14/12):** veldnamen blijven
+  gelijk (product, sku, ean, titel, merk, klantprijs, voorraad,
+  category_path); klantprijs blijft inkoop zonder btw met een punt (12.50);
+  EAN's, SKU's en merken blijven gelijk; even vaak ververst; **foto-adressen
+  gaan naar het domein www.duifliving.com.** Gevolg voor BE (nagekeken
+  14/12, alleen gelezen): geen foto-domein in onze code — het veld `image`
+  gaat ongewijzigd uit de feed door naar Channable, dus nieuwe foto-links
+  komen vanzelf mee. Let op: onze feed heeft 21 velden per product, Bas
+  noemde er 8. Niet genoemd maar wél doorgegeven aan Channable o.a. `image`,
+  `prijs`, `kortingpercentage`, `beschikbaar`, `afmeting`, `gewicht`,
+  `kleur`, `materiaal`. Ons script zelf gebruikt alleen `ean`, `klantprijs`
+  en `titel`. Bij de vergelijking op 4/1 dus álle velden naast elkaar
+  leggen. Plan: `ai-commandocentrum\PLAN-B-Living-feedwissel-4-januari-2027.md`
+  (map van de centrale chat).
 - **B-Living-feed filtert zelf op voorraad ≥ 6 (gemeten 10/9):** van 5438
   artikelen is de laagste voorraad 6, geen enkel artikel op 1-5. Een artikel
   dat "uit de feed verdwijnt" is dus meestal NIET uit het assortiment, maar
