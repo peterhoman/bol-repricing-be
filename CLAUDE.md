@@ -51,6 +51,39 @@ oppakt.
   en `titel`. Bij de vergelijking op 4/1 dus álle velden naast elkaar
   leggen. Plan: `ai-commandocentrum\PLAN-B-Living-feedwissel-4-januari-2027.md`
   (map van de centrale chat).
+  **Veiligheidsremmen gebouwd 14/12 (fase 1 stap 2 van dat plan; opdracht
+  via de centrale chat, live alleen na Peters ja in DEZE chat):** zie het
+  commentaarblok boven `load_bliving_feed`. (1) Klantprijs ontbreekt/leeg/
+  ongeldig/≤0 → artikel overslaan (tot 14/12 werd "ontbreekt" 0.0!);
+  producten zonder EAN tellen niet meer mee (gaf een `''`-sleutel). (2)
+  `_keur_feed`: afkeuren → bewaarde kopie, logregel `[FEED] Feed
+  AFGEKEURD: <reden>`, bij: verplicht veld (sku, ean, titel, merk,
+  klantprijs, voorraad, category_path) leeg bij >5% van de producten;
+  <85% van het aantal klantprijzen in de kopie; <85% van de EAN's uit de
+  kopie nog aanwezig; >10% van de gemeenschappelijke EAN's met een
+  klantprijs die >15% afwijkt. Grenzen gekozen na meting over 161 kopieën
+  (21/10-14/12): aantal 5194-5397, stap ≤0,4%, overlap ≥99,1%, en in 8
+  weken géén enkele klantprijs gewijzigd. Btw erbij (×1,21) of een halve
+  feed valt er dus ruim uit; een gewone prijswijziging niet. Geen kopie →
+  alleen de veldcontrole. Keerzijde: een echte grote prijsronde van
+  B-Living wordt ook afgekeurd en na 72 uur stopt de run → dan de grens
+  bewust aanpassen. (3) Lege of afgekeurde feed wordt nooit als kopie
+  bewaard. (4) Adres uit `BLIVING_FEED_URL` (.env op de pc, GitHub-geheim
+  `BLIVING_FEED_URL` in `reprice.yml`); niet ingesteld → vaste oude adres
+  + logregel. Foutmeldingen worden geschoond (`_verberg_feedadres`), want
+  Actions-logs en `automation_log.json` zijn openbaar. Getest 14/12: 15/15
+  remmen-gevallen zonder netwerk, 13/13 van de test van 7/12, en de echte
+  feed (5284 klantprijzen) wordt geaccepteerd met dezelfde prijzen als de
+  oude inlezing (enige verschil: de `''`-sleutel).
+  Daarna van NL overgenomen (hun commit be139f81, zelfde dag): minimaal
+  1000 artikelen, afkeuren bij >10% zonder geldige klantprijs (beide vooral
+  voor als er geen kopie is), klantprijs >100000 overslaan, en
+  `_load_bliving_cache` zet zelf `bliving_feed_bytes = None`. NL's
+  prijsgrens (>10% van de prijzen >50% anders) NIET overgenomen: die laat
+  een feed met btw erbij (×1,21) door; onze 15% vangt die wél. Tests 19/19.
+  **Een afgekeurde feed geeft GEEN mislukte run en dus geen mail** — in de
+  ochtendcontrole (zeker op 4/1) zoeken naar `[FEED] Feed AFGEKEURD` en
+  `[FEED] B-Living onbereikbaar` in `automation_log.json` en de Actions-logs.
 - **B-Living-feed filtert zelf op voorraad ≥ 6 (gemeten 10/9):** van 5438
   artikelen is de laagste voorraad 6, geen enkel artikel op 1-5. Een artikel
   dat "uit de feed verdwijnt" is dus meestal NIET uit het assortiment, maar

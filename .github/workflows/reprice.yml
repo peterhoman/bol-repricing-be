@@ -36,4 +36,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPO: peterhoman/bol-repricing-be
+          # Feedadres van B-Living (geheim, sinds 14 dec 2026; nieuw adres per
+          # 4-1-2027). Niet ingesteld -> de code gebruikt het vaste oude adres.
+          BLIVING_FEED_URL: ${{ secrets.BLIVING_FEED_URL }}
         run: python src/github_action_reprice.py

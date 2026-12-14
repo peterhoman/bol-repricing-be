@@ -6,6 +6,7 @@ import io
 import csv
 import re
 import json
+import math
 import time
 import base64
 import requests
@@ -231,7 +232,7 @@ class RepricingEngine:
                 reden = f"HTTP {response.status_code}"
             except requests.exceptions.RequestException as e:
                 last_exception = e
-                reden = str(e)
+                reden = self._verberg_feedadres(e)   # logs are public; hide the feed address
             if attempt < retries:
                 print(f"   Attempt {attempt}/{retries} failed ({reden}), retrying in {wait}s...")
                 time.sleep(wait)
@@ -291,11 +292,99 @@ class RepricingEngine:
             traceback.print_exc()
             return False
 
+    # ------------------------------------------------------------------
+    # Feedadres en veiligheidsremmen (14 Dec, voor de feedwissel van
+    # 4-1-2027: B-Living krijgt een nieuwe website en een nieuw feedadres).
+    #
+    # Adres: uit de omgevingsvariabele BLIVING_FEED_URL (.env op de pc,
+    # GitHub-geheim in de cloud), zodat het nieuwe adres niet in deze
+    # openbare code hoeft. Niet ingesteld -> het huidige vaste adres, met
+    # een logregel. Foutmeldingen worden geschoond (_verberg_feedadres),
+    # want de Actions-logs en automation_log.json zijn openbaar.
+    #
+    # Remmen (Peters "ja, toch bouwen", via de centrale chat, 14/12):
+    # 1. Ontbrekende, lege, ongeldige of niet-positieve klantprijs ->
+    #    artikel overslaan, nooit met 0 rekenen (tot 14/12 werd een
+    #    ontbrekende klantprijs 0.0 -> verkoopprijs ~€11,65).
+    # 2. Wijkt de feed sterk af van de bewaarde kopie -> feed afkeuren en
+    #    de kopie gebruiken (zelfde pad als "B-Living onbereikbaar").
+    #    Grenzen gemeten 14/12 over 161 kopieën (21/10-14/12): aantal
+    #    5194-5397, tussen twee kopieën nooit meer dan 0,4% minder en
+    #    >= 99,1% dezelfde EAN's, en in 8 weken GEEN ENKELE klantprijs
+    #    gewijzigd. De grenzen liggen dus ruim boven de normale schommeling
+    #    en vangen alleen structurele breuken (andere opbouw, btw erbij,
+    #    verkoopprijs i.p.v. inkoop, halve feed).
+    # 3. Een lege of afgekeurde feed wordt nooit als kopie bewaard.
+    # Gevolg dat Peter kent: verhoogt B-Living ooit écht meer dan 10% van de
+    # artikelen met >15%, dan wordt dat ook afgekeurd; na 72 uur (kopie te
+    # oud) stopt de run zonder upload. Dan de grens bewust aanpassen.
+    # ------------------------------------------------------------------
+    BLIVING_FEED_URL_VAST = "https://www.b-living.eu/feeds/product-feed-15003253-bbed70ea1f95308232732fe3b662e36f2fab51359cce3fc9ff7e33cac2ef9b07.xml"
+    FEED_VERPLICHTE_VELDEN = ("sku", "ean", "titel", "merk", "klantprijs", "voorraad", "category_path")
+    FEED_MIN_AANTAL = 0.85          # nieuw aantal klantprijzen >= 85% van de kopie
+    FEED_MIN_OVERLAP = 0.85         # >= 85% van de EAN's uit de kopie moet er nog in staan
+    FEED_MAX_VELD_ONTBREEKT = 0.05  # per verplicht veld mag hooguit 5% van de producten het missen
+    FEED_PRIJS_SPRONG = 0.15        # klantprijs >15% anders dan in de kopie telt als "sprong"
+    FEED_MAX_SPRONGEN = 0.10        # hooguit 10% van de gemeenschappelijke EAN's mag springen
+    # Overgenomen van NL (14/12, hun commit be139f81) - vooral voor als er geen kopie is:
+    FEED_MIN_ARTIKELEN = 1000       # minder artikelen met een geldige klantprijs -> afkeuren (normaal ~5300)
+    FEED_MAX_OVERGESLAGEN = 0.10    # >10% van de producten met EAN zonder geldige klantprijs -> afkeuren
+    FEED_MAX_KLANTPRIJS = 100000    # klantprijs daarboven is onzin -> artikel overslaan
+
+    def _feed_url(self) -> str:
+        url = (os.getenv("BLIVING_FEED_URL") or "").strip()
+        if url:
+            return url
+        print("   [FEED] BLIVING_FEED_URL niet ingesteld - vaste adres uit de code gebruikt")
+        return self.BLIVING_FEED_URL_VAST
+
+    def _verberg_feedadres(self, tekst: str) -> str:
+        """Remove the feed address (and its path) from an error text before printing it."""
+        from urllib.parse import urlparse
+        tekst = str(tekst)
+        for url in {self.BLIVING_FEED_URL_VAST, (os.getenv("BLIVING_FEED_URL") or "").strip()}:
+            if not url:
+                continue
+            tekst = tekst.replace(url, "[feedadres]")
+            pad = urlparse(url).path
+            if pad and pad != "/":
+                tekst = tekst.replace(pad, "[feedpad]")
+        return tekst
+
+    def _keur_feed(self, root, prijzen: dict, kopie, overgeslagen: int = 0) -> str:
+        """Return '' when the freshly parsed feed looks sane, else the reason to reject it."""
+        producten = root.findall('product')
+        if not producten:
+            return "geen <product>-regels"
+        if len(prijzen) < self.FEED_MIN_ARTIKELEN:
+            return f"maar {len(prijzen)} artikelen met een geldige klantprijs (minimaal {self.FEED_MIN_ARTIKELEN})"
+        if overgeslagen > self.FEED_MAX_OVERGESLAGEN * (len(prijzen) + overgeslagen):
+            return f"{overgeslagen} van {len(prijzen) + overgeslagen} artikelen zonder geldige klantprijs"
+        for veld in self.FEED_VERPLICHTE_VELDEN:
+            mist = sum(1 for p in producten if not (p.findtext(veld) or '').strip())
+            if mist / len(producten) > self.FEED_MAX_VELD_ONTBREEKT:
+                return f"veld '{veld}' ontbreekt of is leeg bij {mist} van {len(producten)} producten"
+        if not kopie:
+            print("   [FEED] Geen bewaarde kopie om de feed mee te vergelijken - alleen de velden gecontroleerd")
+            return ""
+        oud = {str(k): float(v) for k, v in kopie.get("klantprijzen", {}).items() if k}
+        if not oud:
+            return ""
+        if len(prijzen) < self.FEED_MIN_AANTAL * len(oud):
+            return f"maar {len(prijzen)} klantprijzen, de kopie heeft er {len(oud)}"
+        samen = [e for e in oud if e in prijzen]
+        if len(samen) < self.FEED_MIN_OVERLAP * len(oud):
+            return f"maar {len(samen)} van de {len(oud)} EAN's uit de kopie staan er nog in"
+        sprongen = sum(1 for e in samen if oud[e] > 0 and abs(prijzen[e] / oud[e] - 1) > self.FEED_PRIJS_SPRONG)
+        if samen and sprongen > self.FEED_MAX_SPRONGEN * len(samen):
+            return f"{sprongen} van {len(samen)} klantprijzen wijken meer dan {self.FEED_PRIJS_SPRONG:.0%} af van de kopie"
+        return ""
+
     def load_bliving_feed(self):
         """Download B-Living XML feed and extract klantprijzen + titles."""
         print(f"\n[FEED] Downloading B-Living feed...")
 
-        feed_url = "https://www.b-living.eu/feeds/product-feed-15003253-bbed70ea1f95308232732fe3b662e36f2fab51359cce3fc9ff7e33cac2ef9b07.xml"
+        feed_url = self._feed_url()
 
         try:
             response = self._get_with_retries(feed_url)
@@ -305,28 +394,43 @@ class RepricingEngine:
 
             root = ET.fromstring(response.content)
 
+            prijzen, titels, overgeslagen = {}, {}, 0
             for product in root.findall('product'):
+                ean = (product.findtext('ean') or '').strip()
+                if not ean:
+                    continue    # ~30 B-Living products have no EAN; nothing of ours uses them
                 try:
-                    ean = product.findtext('ean', '').strip()
-                    klantprijs_text = product.findtext('klantprijs', '0').strip()
-                    klantprijs = float(klantprijs_text)
+                    klantprijs = float((product.findtext('klantprijs') or '').strip())
+                except ValueError:
+                    klantprijs = None
+                if (klantprijs is None or not math.isfinite(klantprijs)
+                        or klantprijs <= 0 or klantprijs > self.FEED_MAX_KLANTPRIJS):
+                    overgeslagen += 1   # rem 1: never price an article from 0 / garbage
+                    continue
+                prijzen[ean] = klantprijs
+                titels[ean] = (product.findtext('titel') or '').strip()
+            if overgeslagen:
+                print(f"   [FEED] {overgeslagen} artikelen overgeslagen: klantprijs ontbreekt of is ongeldig")
 
-                    self.bliving_klantprijzen[ean] = klantprijs
-                    self.bliving_titels[ean] = (product.findtext('titel', '') or '').strip()
-                except:
-                    pass
-
-            if not self.bliving_klantprijzen:
+            if not prijzen:
                 print("   Error: feed bevat geen klantprijzen")
                 return self._load_bliving_cache("lege feed")
 
+            kopie = self._read_bliving_cache()
+            reden = self._keur_feed(root, prijzen, kopie, overgeslagen)
+            if reden:
+                print(f"   [FEED] Feed AFGEKEURD: {reden}")
+                return self._load_bliving_cache(f"feed afgekeurd: {reden}", kopie)
+
+            self.bliving_klantprijzen = prijzen
+            self.bliving_titels = titels
             print(f"   Loaded {len(self.bliving_klantprijzen)} klantprijzen from B-Living")
             self.bliving_feed_bytes = response.content
-            self._save_bliving_cache()
+            self._save_bliving_cache(kopie)
             return True
         except Exception as e:
-            print(f"   Error: {e}")
-            return self._load_bliving_cache(str(e))
+            print(f"   Error: {self._verberg_feedadres(e)}")
+            return self._load_bliving_cache(self._verberg_feedadres(e))
 
     # ------------------------------------------------------------------
     # Bewaarde kopie van de B-Living-feed (21 Oct, overgenomen van NL:
@@ -366,10 +470,12 @@ class RepricingEngine:
             print(f"   [CACHE] Bewaarde feed niet leesbaar: {e}")
             return None
 
-    def _save_bliving_cache(self):
-        """After a successful feed load: store a copy on GitHub, at most every CACHE_MIN_UREN hours."""
+    def _save_bliving_cache(self, bestaand=None):
+        """After a successful (and approved) feed load: store a copy on GitHub, at most every
+        CACHE_MIN_UREN hours. Never called for an empty or rejected feed (rem 3, 14 Dec)."""
         try:
-            bestaand = self._read_bliving_cache()
+            if bestaand is None:
+                bestaand = self._read_bliving_cache()
             if bestaand:
                 leeftijd = datetime.now() - datetime.fromisoformat(bestaand["bewaard"])
                 if leeftijd < timedelta(hours=self.CACHE_MIN_UREN):
@@ -387,9 +493,12 @@ class RepricingEngine:
             print(f"   [CACHE] Bewaren van de feed mislukt: {e}")
             return False
 
-    def _load_bliving_cache(self, reden: str) -> bool:
-        """Feed unavailable: fall back to the saved copy if it is younger than CACHE_MAX_UREN hours."""
-        data = self._read_bliving_cache()
+    def _load_bliving_cache(self, reden: str, data=None) -> bool:
+        """Feed unavailable or rejected: fall back to the saved copy if it is younger than CACHE_MAX_UREN hours."""
+        # Never build the XML from feed bytes that were not approved (from NL, 14/12).
+        self.bliving_feed_bytes = None
+        if data is None:
+            data = self._read_bliving_cache()
         if not data:
             print(f"   [FEED] B-Living onbereikbaar ({reden}) - geen bewaarde feed, stoppen")
             return False
