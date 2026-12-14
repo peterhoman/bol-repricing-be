@@ -81,6 +81,10 @@ oppakt.
   `_load_bliving_cache` zet zelf `bliving_feed_bytes = None`. NL's
   prijsgrens (>10% van de prijzen >50% anders) NIET overgenomen: die laat
   een feed met btw erbij (×1,21) door; onze 15% vangt die wél. Tests 19/19.
+  **LIVE sinds 14/12 ~18:25 (commit 1031ef66, Peters ja).** Eerste run
+  49350570243 (18:40): groen, "BLIVING_FEED_URL niet ingesteld - vaste
+  adres" (klopt: BE-geheim nog niet gezet, hoeft vóór 4/1), 5284
+  klantprijzen, audit schoon, XML geüpload.
   **Een afgekeurde feed geeft GEEN mislukte run en dus geen mail** — in de
   ochtendcontrole (zeker op 4/1) zoeken naar `[FEED] Feed AFGEKEURD` en
   `[FEED] B-Living onbereikbaar` in `automation_log.json` en de Actions-logs.
