@@ -90,3 +90,16 @@ if __name__ == "__main__":
                   "the price update itself already succeeded")
 
     print("\n[DONE] Single repricing iteration complete")
+
+    # Feed binnengekomen maar onbruikbaar (zie feed_probleem in
+    # phase2_repricing.py): prijzen staan goed (uit de bewaarde kopie), maar
+    # de voorraad wordt niet ververst. Run bewust rood laten eindigen, NA de
+    # upload, zodat GitHub de gewone "workflow failed"-mail stuurt.
+    if engine.feed_probleem:
+        tekst = (f"B-Living-feed onbruikbaar: {engine.feed_probleem}. "
+                 "Prijzen komen uit de bewaarde kopie en kloppen, maar de "
+                 "voorraad wordt NIET ververst (oververkoop mogelijk). "
+                 "Kijk de feed na. Na 72 uur stopt de run helemaal.")
+        print(f"\n[FEED] {tekst}")
+        print(f"::error title=B-Living-feed onbruikbaar::{tekst}")
+        sys.exit(1)

@@ -89,9 +89,21 @@ oppakt.
   adres). Run 49356807925 (19:10): env toont "***", geen "niet
   ingesteld"-regel meer, 5284 klantprijzen, adres 0× in het log. Op 4/1
   dus alleen geheim én .env-regel aanpassen, geen code.
-  **Een afgekeurde feed geeft GEEN mislukte run en dus geen mail** — in de
-  ochtendcontrole (zeker op 4/1) zoeken naar `[FEED] Feed AFGEKEURD` en
-  `[FEED] B-Living onbereikbaar` in `automation_log.json` en de Actions-logs.
+  **Rode run bij een onbruikbare feed (gebouwd 14/12, opdracht via de
+  centrale chat; live alleen na Peters ja in deze chat):** tot dan gaf een
+  afgekeurde feed GEEN mislukte run en dus geen mail. Nu zet
+  `load_bliving_feed` `self.feed_probleem` bij: afgekeurd, feed zonder
+  klantprijzen, geen geldige XML (bv. webpagina), of HTTP 4xx behalve
+  408/429 (adres weg). De cloud-run uploadt dan nog gewoon (prijzen uit de
+  kopie) en eindigt daarna met exit 1 + `::error::`-regel "B-Living-feed
+  onbruikbaar ... voorraad wordt NIET ververst" → GitHub mailt, elke run
+  zolang het duurt. NIET bij verbindingsfout/timeout/5xx/429 (bijna
+  dagelijkse korte haperingen). Waarom: op de kopie ververst de VOORRAAD
+  in onze XML niet (Channable krijgt de vorige XML) → tot 72 uur
+  oververkoop mogelijk. Pc-taken veranderen niet (exitcode gelijk; de
+  `[FEED]`-regels staan wel in `automation_log.json`). Tests 16/16.
+  Bij "B-Living onbereikbaar" blijft de run groen: daar in de
+  ochtendcontrole naar zoeken als het lang lijkt te duren.
 - **B-Living-feed filtert zelf op voorraad ≥ 6 (gemeten 10/9):** van 5438
   artikelen is de laagste voorraad 6, geen enkel artikel op 1-5. Een artikel
   dat "uit de feed verdwijnt" is dus meestal NIET uit het assortiment, maar

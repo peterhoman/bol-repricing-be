@@ -161,6 +161,15 @@ class RepricingEngine:
         # downloading the feed a second time (7 Dec, from NL). None when the
         # run is working from the saved copy (bliving_cache.json).
         self.bliving_feed_bytes = None
+        # Gezet als de feed WEL binnenkwam maar onbruikbaar was (afgekeurd,
+        # leeg, geen geldige XML, of HTTP 4xx = adres weg). De cloud-run
+        # uploadt dan nog gewoon (uit de bewaarde kopie) maar eindigt daarna
+        # rood, zodat GitHub mailt. Niet bij een tijdelijke storing
+        # (verbindingsfout, 5xx, 429): die gaat binnen uren vanzelf over.
+        # Waarom (14 Dec): op de kopie wordt de VOORRAAD in onze XML niet
+        # ververst -> tot 72 uur oververkoop mogelijk, en zonder dit merkte
+        # niemand het. Zie github_action_reprice.py (einde).
+        self.feed_probleem = None
         self.load_products()
         self.load_bliving_feed()
 
@@ -390,6 +399,8 @@ class RepricingEngine:
             response = self._get_with_retries(feed_url)
             if response.status_code != 200:
                 print(f"   Error: {response.status_code}")
+                if 400 <= response.status_code < 500 and response.status_code not in (408, 429):
+                    self.feed_probleem = f"feedadres geeft HTTP {response.status_code} (adres weg of verkeerd?)"
                 return self._load_bliving_cache(f"HTTP {response.status_code}")
 
             root = ET.fromstring(response.content)
@@ -414,12 +425,14 @@ class RepricingEngine:
 
             if not prijzen:
                 print("   Error: feed bevat geen klantprijzen")
+                self.feed_probleem = "feed bevat geen klantprijzen (andere opbouw of veldnamen?)"
                 return self._load_bliving_cache("lege feed")
 
             kopie = self._read_bliving_cache()
             reden = self._keur_feed(root, prijzen, kopie, overgeslagen)
             if reden:
                 print(f"   [FEED] Feed AFGEKEURD: {reden}")
+                self.feed_probleem = f"feed afgekeurd: {reden}"
                 return self._load_bliving_cache(f"feed afgekeurd: {reden}", kopie)
 
             self.bliving_klantprijzen = prijzen
@@ -430,6 +443,8 @@ class RepricingEngine:
             return True
         except Exception as e:
             print(f"   Error: {self._verberg_feedadres(e)}")
+            if isinstance(e, ET.ParseError):
+                self.feed_probleem = "feed is geen geldige XML (bijv. een webpagina in plaats van de feed)"
             return self._load_bliving_cache(self._verberg_feedadres(e))
 
     # ------------------------------------------------------------------
