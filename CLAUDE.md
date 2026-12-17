@@ -102,6 +102,9 @@ oppakt.
   in onze XML niet (Channable krijgt de vorige XML) → tot 72 uur
   oververkoop mogelijk. Pc-taken veranderen niet (exitcode gelijk; de
   `[FEED]`-regels staan wel in `automation_log.json`). Tests 16/16.
+  **LIVE sinds 17/12 07:45 (commit 1c959f6c, Peters ja).** Eerste run
+  49998261791 (08:10): groen, 5275 klantprijzen, kopie bewaard, audit
+  schoon.
   Bij "B-Living onbereikbaar" blijft de run groen: daar in de
   ochtendcontrole naar zoeken als het lang lijkt te duren.
 - **B-Living-feed filtert zelf op voorraad ≥ 6 (gemeten 10/9):** van 5438
