@@ -107,6 +107,48 @@ oppakt.
   schoon.
   Bij "B-Living onbereikbaar" blijft de run groen: daar in de
   ochtendcontrole naar zoeken als het lang lijkt te duren.
+  **DRAAIBOEK 4/1 (opgesteld 18/12, na nieuw bericht van Bas via de
+  centrale chat):** Bas stuurt de nieuwe link ma 4/1 rond 11:00 (tijd
+  onzeker); de oude link werkt niet meer zodra de nieuwe actief is. Eerst
+  vergelijkt de B-living-feedchat oud en nieuw; pas als dat goed is geeft
+  Peter de link door. **De nieuwe link NOOIT in code, CLAUDE.md, logs of
+  berichten** (repo is openbaar).
+  *Wat er in het gat gebeurt (oude link dood, nieuwe nog niet ingesteld),
+  nagekeken in de code 18/12:*
+  - Pc-taken 09:00 en 10:45 lopen normaal áls het gat pas na ~11:00 begint.
+  - Cloud-runs (wekker, elke ~30 min): 404/410/andere 4xx, omleiding naar
+    een webpagina (geen geldige XML) of een lege feed → bewaarde kopie
+    (prijzen kloppen), XML opgebouwd uit de vorige `repricing_current.xml`
+    (voorraad dus bevroren op de laatste goede run), upload, dan RODE run
+    → per run een "Run failed"-mail. Verwacht; stopt vanzelf na de wissel.
+  - Verdwijnt het oude DOMEIN helemaal (DNS-fout/geen verbinding) dan
+    telt het als tijdelijke storing: 6 pogingen, kopie, upload, GROENE run,
+    géén mail. Ook veilig, alleen stil.
+  - Bewaarde kopie is hooguit ~6 uur oud (wordt bij elke goede run elke
+    6 uur ververst), grens 72 uur → ruim genoeg.
+  - Pc-taak 14:15 (sync) tijdens het gat: kopie, uploadt zelf een XML
+    (basis = vorige XML), exitcode normaal, geen FAILED; `[FEED]`-regels
+    in `automation_log.json`. **Daarom .env tegelijk met het geheim
+    aanpassen**, anders blijven de pc-taken op de dode link draaien.
+  - Een omleiding van de oude link naar de nieuwe feed zou gewoon werken
+    (de remmen keuren hem tegen de kopie).
+  *Peters stappen (één per bericht, wachten op schermafbeelding):*
+  1. Geheim: https://github.com/peterhoman/bol-repricing-be/settings/secrets/actions
+     → potloodje naast `BLIVING_FEED_URL` → nieuwe link plakken →
+     groene knop "Geheim bijwerken".
+  2. .env: `sleutel_invullen.bat` dubbelklikken (opent `.env` in
+     Kladblok) → op de regel `BLIVING_FEED_URL=` alles ná het `=`
+     vervangen door de nieuwe link → Ctrl+S → Kladblok dicht. De
+     GITHUB_TOKEN-regel niet aanraken.
+  3. Claude controleert: .env (alleen of de waarde veranderd is + een
+     leesproef met aantallen, adres nooit tonen), dan zelf een run
+     dispatchen of de eerstvolgende wekker-run afwachten: groen, geen
+     `[FEED]`-afkeuring, ~5200-5400 klantprijzen, adres 0× in het log.
+  Geen codewijziging nodig. Oude adres staat nog in de code
+  (`BLIVING_FEED_URL_VAST`, terugval als het geheim leeg is), in dit
+  bestand (Kernfeiten) en sinds 20/7 in de git-geschiedenis; na 4/1 is
+  het dood. Opruimen ná de wissel (terugval → bewaarde kopie i.p.v. vast
+  adres) = codewijziging = live = Peters ja; niet urgent.
 - **B-Living-feed filtert zelf op voorraad ≥ 6 (gemeten 10/9):** van 5438
   artikelen is de laagste voorraad 6, geen enkel artikel op 1-5. Een artikel
   dat "uit de feed verdwijnt" is dus meestal NIET uit het assortiment, maar
