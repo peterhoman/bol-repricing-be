@@ -1,15 +1,5 @@
 [
   {
-    "task": "probe_check",
-    "started": "2026-12-04T12:15:01",
-    "duration_s": 1,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[DONE] No probes currently in progress"
-    ]
-  },
-  {
     "task": "sync",
     "started": "2026-12-04T14:15:01",
     "duration_s": 470,
@@ -773,6 +763,16 @@
       "[FEED] Downloading B-Living feed...",
       "[DONE] Verhoogd: 11 artikelen (+EUR19.40 per verkoopcyclus) | ongemoeid: 115 | overgeslagen (concurrent niet trager): 26 | check mislukt: 9",
       "[DONE] Overgeslagen per levertijd-oordeel: onbekend 21, sneller 3, gelijk 2"
+    ]
+  },
+  {
+    "task": "probe_check",
+    "started": "2026-12-19T12:15:01",
+    "duration_s": 1,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[DONE] No probes currently in progress"
     ]
   }
 ]
