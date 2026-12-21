@@ -1,17 +1,5 @@
 [
   {
-    "task": "sync",
-    "started": "2026-12-06T14:15:01",
-    "duration_s": 499,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[FEED] Downloading B-Living feed...",
-      "[DONE] Frozen total now: 159 (+5 new, -1 unfrozen)",
-      "[DONE] Big-gap total now: 0 (+0 new, -0 cleared)"
-    ]
-  },
-  {
     "task": "morning",
     "started": "2026-12-07T09:00:05",
     "duration_s": 288,
@@ -771,6 +759,16 @@
     "result": "ok",
     "summary": [
       "[DONE] No probes currently in progress"
+    ]
+  },
+  {
+    "task": "sync",
+    "started": "2026-12-21T14:15:01",
+    "duration_s": 0,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[WINKEL DICHT] sync overgeslagen: pauze vanaf 21-12 (levertijd tijdelijk 4-8 dagen (feestdagen)) - sync zou bevroren artikelen ontdooien, optimize zou verhogen zonder zeker koopblok. Bevroren prijzen blijven staan."
     ]
   }
 ]
