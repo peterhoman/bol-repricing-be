@@ -160,8 +160,16 @@ def normalize_dated_csv():
 # verlaagt alleen en bevriest niets). T/m 25/9 omdat de pc daarna uit is
 # (vakantie t/m 2/10). Gaat de pc toch aan terwijl de winkel nog uit staat:
 # einddatum verlengen.
-WINKEL_DICHT_VAN = date(2026, 9, 23)
-WINKEL_DICHT_TOT = date(2026, 9, 25)
+# Hergebruikt 21/12 (Peters ja): levertijd in bol NL+BE tijdelijk 4-8 dagen
+# i.p.v. 3-5 (leverancier dicht met de feestdagen). Snellere verkopers pakken
+# dan koopblokken; de sync zou die bevroren artikelen loslaten en ze zouden
+# zakken terwijl ze met de trage levertijd toch niet winnen. Einddatum is een
+# voorlopige verre datum: zodra Peter meldt dat de levertijd weer 3-5 is,
+# TOT op de dag DAARNA zetten (bol wijst koopblokken pas na ~een dag opnieuw
+# toe). Peter uploadt in die periode geen export.
+WINKEL_DICHT_VAN = date(2026, 12, 21)
+WINKEL_DICHT_TOT = date(2027, 1, 31)
+WINKEL_DICHT_REDEN = "levertijd tijdelijk 4-8 dagen (feestdagen)"
 WINKEL_DICHT_TAKEN = ("probe_start", "sync")
 
 
@@ -192,9 +200,9 @@ def run(task_name):
     started = datetime.now()
 
     if task_name in WINKEL_DICHT_TAKEN and WINKEL_DICHT_VAN <= started.date() <= WINKEL_DICHT_TOT:
-        regel = (f"[WINKEL DICHT] {task_name} overgeslagen: winkel uit van {WINKEL_DICHT_VAN:%d-%m} t/m "
-                 f"{WINKEL_DICHT_TOT:%d-%m} - sync zou alle bevroren artikelen ontdooien, optimize zou "
-                 f"verhogen zonder koopblok. Bevroren prijzen blijven staan.")
+        regel = (f"[WINKEL DICHT] {task_name} overgeslagen: pauze vanaf {WINKEL_DICHT_VAN:%d-%m} "
+                 f"({WINKEL_DICHT_REDEN}) - sync zou bevroren artikelen ontdooien, optimize zou "
+                 f"verhogen zonder zeker koopblok. Bevroren prijzen blijven staan.")
         entry = {"task": task_name, "started": started.isoformat(timespec="seconds"), "duration_s": 0,
                  "exit_code": 0, "result": "ok", "summary": [regel]}
         LOG_DIR.mkdir(exist_ok=True)

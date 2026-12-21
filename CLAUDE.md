@@ -763,6 +763,23 @@ verhoogd (+€72,62), alle 17 houden. Het winkel-dicht-venster en de
 vakantiepauze zijn verlopen en doen niets meer; de code mag blijven staan
 (datums in het verleden) en is herbruikbaar door de datums aan te passen.
 
+## Levertijd-pauze vanaf 21 dec 2026 (Peters ja 21/12)
+
+Peter zette op 21/12 de levertijd in bol NL+BE van 3-5 naar 4-8 dagen
+(B-Living dicht met de feestdagen); "waarschijnlijk over 2 dagen terug".
+Met 4-8 dagen pakken snellere verkopers koopblokken; de sync zou die
+bevroren artikelen loslaten en ze laten zakken terwijl ze met de trage
+levertijd toch niet winnen → marge weg. Daarom het winkel-dicht-venster
+hergebruikt in `scheduled_run.py`: `WINKEL_DICHT_VAN` 21/12, `TOT`
+voorlopig 31/1/2027, `WINKEL_DICHT_REDEN`; sync (14:15) en optimize
+(10:45) worden overgeslagen met een `[WINKEL DICHT]`-regel. Snelstart en
+cloud lopen door. Export van 21/12 06:47 bevatte nog maar 1 bevroren
+artikel (effect nog niet zichtbaar). **Peter uploadt geen export zolang
+de pauze loopt.** **Zodra Peter meldt dat het weer 3-5 is: `TOT` op de
+dag DAARNA zetten** (bol wijst koopblokken pas na ~een dag opnieuw toe),
+dan weer exports uploaden. Eerste sync daarna ruimt op wat echt verloren
+is. Bordtaak 24/12 als geheugensteun.
+
 ## Vakantiepauze 25 sept t/m 2 okt 2026 (gebouwd 16/9, zelfde opzet als NL)
 
 Peter is weg van vr 25/9 t/m vr 2/10; de leverbelofte staat dan op 4-8 dagen
