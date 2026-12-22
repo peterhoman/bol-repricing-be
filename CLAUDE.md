@@ -779,6 +779,11 @@ de pauze loopt.** **Zodra Peter meldt dat het weer 3-5 is: `TOT` op de
 dag DAARNA zetten** (bol wijst koopblokken pas na ~een dag opnieuw toe),
 dan weer exports uploaden. Eerste sync daarna ruimt op wat echt verloren
 is. Bordtaak 24/12 als geheugensteun.
+**Opgeheven 22/12 (23:45):** Peter meldt levertijd weer 3-5 dagen.
+`WINKEL_DICHT_TOT` = 23/12 (t/m), dus 23/12 nog pauze; optimize en sync
+lopen weer vanaf 24/12. Eerste nieuwe export ook 24/12 (een export van
+23/12 kan bevroren artikelen bevatten die door de 4-8 dagen tijdelijk
+verloren zijn; de cloud zou die loslaten).
 
 ## Vakantiepauze 25 sept t/m 2 okt 2026 (gebouwd 16/9, zelfde opzet als NL)
 

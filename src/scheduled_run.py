@@ -167,8 +167,10 @@ def normalize_dated_csv():
 # voorlopige verre datum: zodra Peter meldt dat de levertijd weer 3-5 is,
 # TOT op de dag DAARNA zetten (bol wijst koopblokken pas na ~een dag opnieuw
 # toe). Peter uploadt in die periode geen export.
+# 22/12 laat: Peter meldt levertijd weer 3-5 -> TOT 23/12 (t/m), eerste
+# optimize en sync weer op 24/12.
 WINKEL_DICHT_VAN = date(2026, 12, 21)
-WINKEL_DICHT_TOT = date(2027, 1, 31)
+WINKEL_DICHT_TOT = date(2026, 12, 23)
 WINKEL_DICHT_REDEN = "levertijd tijdelijk 4-8 dagen (feestdagen)"
 WINKEL_DICHT_TAKEN = ("probe_start", "sync")
 
