@@ -691,6 +691,13 @@ er nog voor noodgevallen. Instructie voor NL:
     `Productnaam` en `Interne referentie` via de header en vul de laatste twee
     alleen als ze bestaan. `remove_eans_from_csv()` deed dit al goed.
     Instructie voor NL: `instructie-NL-csv-kolomnamen.md`.
+    **Kop `ean` in kleine letters (fix 24/12, gemeld door NL, Peters ja):**
+    kopieert Peter de lijst zelf, dan kan de kop `productinformatie;ean` zijn.
+    `load_products()` las dat al goed, maar `remove_eans_from_csv()` en
+    `add_eans_to_csv()` zochten exact `EAN` → winnaars bleven in de CSV staan
+    en werden de run erna weer ontdooid (valkuil 2). Beide vergelijken nu met
+    `.upper()`. Getest zonder netwerk, smal + breed, `EAN` + `ean`: 8/8. Bij
+    BE kwam de kleine kop niet voor in de 40 uploads vanaf 13/11.
 
 13. **EANs uit de export normaliseren (fix 19/9):** Peters 2-koloms bestand
     van 17/9 kwam uit Excel met de EAN als getal (`3700837155221,00`). Geen

@@ -1111,7 +1111,7 @@ class RepricingEngine:
 
             header_cols = next(csv.reader([lines[0]], delimiter=';'))
             try:
-                ean_idx = [c.strip().strip('"') for c in header_cols].index("EAN")
+                ean_idx = [c.strip().strip('"').upper() for c in header_cols].index("EAN")
             except ValueError:
                 print("   [WARN] No EAN column found in CSV header - not removing anything")
                 return False

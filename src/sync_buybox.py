@@ -87,7 +87,7 @@ def add_eans_to_csv(eans):
     header_cols = [c.strip().strip('"') for c in next(csv.reader([lines[0]], delimiter=';'))]
     num_cols = len(header_cols)
     try:
-        ean_idx = header_cols.index("EAN")
+        ean_idx = [c.upper() for c in header_cols].index("EAN")
     except ValueError:
         print("   [WARN] No EAN column in CSV header - not re-adding anything")
         return False
