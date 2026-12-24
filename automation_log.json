@@ -1,17 +1,5 @@
 [
   {
-    "task": "probe_start",
-    "started": "2026-12-09T10:45:01",
-    "duration_s": 155,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[FEED] Downloading B-Living feed...",
-      "[DONE] Verhoogd: 4 artikelen (+EUR3.82 per verkoopcyclus) | ongemoeid: 102 | overgeslagen (concurrent niet trager): 25 | check mislukt: 14",
-      "[DONE] Overgeslagen per levertijd-oordeel: onbekend 19, sneller 5, gelijk 1"
-    ]
-  },
-  {
     "task": "probe_check",
     "started": "2026-12-09T12:15:02",
     "duration_s": 1,
@@ -759,6 +747,18 @@
       "[MATCH] Hit minimum price floor: 172",
       "[MATCH] Check failed: 18",
       "[MATCH] No-competitor (exempt from daily reset): 30"
+    ]
+  },
+  {
+    "task": "probe_start",
+    "started": "2026-12-24T10:45:01",
+    "duration_s": 163,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[FEED] Downloading B-Living feed...",
+      "[DONE] Verhoogd: 6 artikelen (+EUR5.80 per verkoopcyclus) | ongemoeid: 111 | overgeslagen (concurrent niet trager): 26 | check mislukt: 12",
+      "[DONE] Overgeslagen per levertijd-oordeel: onbekend 17, gelijk 3, sneller 3, onbeslist 3"
     ]
   }
 ]
