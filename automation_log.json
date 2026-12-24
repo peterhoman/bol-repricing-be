@@ -1,18 +1,5 @@
 [
   {
-    "task": "sync",
-    "started": "2026-12-09T14:15:01",
-    "duration_s": 439,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[FEED] Downloading B-Living feed...",
-      "[CACHE] Kopie van de feed bewaard op GitHub (5213 klantprijzen): ok",
-      "[DONE] Frozen total now: 161 (+5 new, -0 unfrozen)",
-      "[DONE] Big-gap total now: 0 (+0 new, -0 cleared)"
-    ]
-  },
-  {
     "task": "morning",
     "started": "2026-12-10T09:00:04",
     "duration_s": 309,
@@ -759,6 +746,19 @@
     "result": "ok",
     "summary": [
       "[DONE] No probes currently in progress"
+    ]
+  },
+  {
+    "task": "sync",
+    "started": "2026-12-24T14:15:01",
+    "duration_s": 416,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[FEED] Downloading B-Living feed...",
+      "[CACHE] Kopie van de feed bewaard op GitHub (5264 klantprijzen): ok",
+      "[DONE] Frozen total now: 177 (+11 new, -0 unfrozen)",
+      "[DONE] Big-gap total now: 0 (+0 new, -0 cleared)"
     ]
   }
 ]
