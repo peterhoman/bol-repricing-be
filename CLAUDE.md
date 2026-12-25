@@ -711,6 +711,24 @@ er nog voor noodgevallen. Instructie voor NL:
     herstellen en wordt overgeslagen. Ochtendcontrole: telt de export
     opvallend weinig geldige EANs, dan eerst het formaat bekijken.
 
+14. **Statusbestanden: goed gelezen of helemaal stoppen (fix 25/12, Peters
+    ja):** alle `load_*`-functies en `fetch_json()` gaven bij een mislukte
+    lezing stilletjes een lege lijst terug. De cloud-run controleerde vooraf
+    wel drie bestanden (preflight van 17/8), maar haalde ze daarna nóg een
+    keer op; de pc-taken hadden geen controle. Aanleiding: run 51661168188
+    (24/12 21:25) stopte op een 503 van GitHub op `frozen.json`; daarbij
+    bleek het gat. Nagebootst met echte gegevens deed de oude code: 65 van
+    171 bevroren prijzen verkeerd in de feed, `master_tracked.json` van 325
+    naar 182, en de ochtendtaak overschreef `frozen.json`. In het echt niet
+    gezien in 200 runs (17-25/12). Nu loopt alles via
+    `lees_statusbestand()` in `phase2_repricing.py`: 4 pogingen (na 5, 10 en
+    20 s), ook bij 404, onleesbare of verkeerde inhoud, daarna `[ABORT]` +
+    exit 1 zonder upload (staat in de prefix-lijst van `scheduled_run.py`).
+    De aparte preflight is daarmee vervallen. **Nooit terug naar "geef maar
+    een lege lijst": leeg en onleesbaar zijn niet hetzelfde.** Een nieuw
+    statusbestand moet dus eerst op GitHub bestaan. Getest 25/12: 51/51, en
+    zonder storing exact dezelfde uploads als de oude code.
+
 12. **Volle prijs en bodem ALTIJD uit de VERSE feed-klantprijs berekenen,
     nooit uit `frozen[ean]` (analysefout 2/9, door Peter gevangen):**
     `frozen[ean]` is de klantprijs waarop we het koopblok wonnen, niet de
@@ -902,6 +920,7 @@ preflight in `github_action_reprice.py`: kan de cloud-run frozen/state/
 master_tracked niet via raw lezen, dan stopt hij zónder upload — anders zou
 hij een feed publiceren met alle bevroren prijzen gewist. Rode
 workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
+(Sinds 25/12 vervangen door `lees_statusbestand()`, zie valkuil 14.)
 
 ## Oude handmatige ochtendroutine (alleen nog als noodprocedure bij een taakplanner-storing)
 
@@ -1055,6 +1074,13 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    `instructie-BE-wintertijd.md`). ~~Volgende keer: 28 maart 2027, elk
    UTC-uur −1.~~ **Vervallen 7/12: er staat geen cron meer in
    `reprice.yml` (wekker neemt het over).**
+
+6. **Levertijd "onbekend" bij optimize (gezien 24/12, niet uitgezocht):**
+   sinds ~9/12 krijgen 17-21 artikelen per dag het oordeel `onbekend`
+   (daarvoor 0-5), meestal omdat ONZE eigen levertijd als '?' gelezen
+   wordt. Onschadelijk: de prijs blijft staan. Mogelijke marge op 24/12
+   hooguit €57,30 over 17 artikelen. Aan Peter gevraagd of het uitgezocht
+   moet worden; nog geen antwoord.
 
 ### Samenwerking NL/BE
 

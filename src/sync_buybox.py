@@ -116,10 +116,8 @@ def add_eans_to_csv(eans):
 
 def main():
     engine = RepricingEngine(CSV_URL)
-    frozen = json.loads(requests.get(
-        f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/frozen.json", timeout=15).text or "{}")
-    big_gap = json.loads(requests.get(
-        f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/big_gap.json", timeout=15).text or "{}")
+    frozen = engine.load_frozen_eans()
+    big_gap = engine.load_big_gap()
     last_published = engine.load_last_published_klantprijzen()
 
     session = requests.Session()

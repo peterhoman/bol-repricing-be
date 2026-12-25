@@ -22,6 +22,64 @@ load_dotenv()
 
 
 # ---------------------------------------------------------------------------
+# Statusbestanden lezen: goed gelezen of helemaal stoppen (25/12)
+#
+# Tot 25/12 gaf elke load_*-functie bij een mislukte lezing stilletjes {} of
+# [] terug. De cloud-run controleerde vooraf wel of drie bestanden leesbaar
+# waren, maar haalde ze daarna NOG een keer op; een storing daartussen gaf
+# "geen bevroren artikelen" (alles op volle prijs) of een leeggehaalde
+# master_tracked.json. De taken op de pc hadden helemaal geen controle.
+# Aanleiding: GitHub gaf op 24/12 21:25 een 503 op frozen.json.
+#
+# Nu: bij een korte storing een paar keer opnieuw, en lukt het dan nog niet
+# dan stopt het script zonder iets te uploaden. NOOIT terugzetten naar "geef
+# maar een lege lijst": leeg en onleesbaar zijn niet hetzelfde. Ook een 404
+# is stoppen, want al deze bestanden horen te bestaan.
+# ---------------------------------------------------------------------------
+
+STATUS_WACHTTIJDEN = (5, 10, 20)      # seconden tussen de 4 pogingen
+
+
+def lees_statusbestand(bestand: str, verwerk, repo: str = "peterhoman/bol-repricing-be"):
+    """
+    Haal een van onze eigen bestanden van GitHub en geef verwerk(response).
+
+    verwerk zet het antwoord om en geeft een ValueError als de inhoud niet
+    klopt. Lukt het na alle pogingen niet, dan stopt het hele script met
+    exitcode 1 (SystemExit, dus geen "except Exception" slikt het in).
+    """
+    url = f"https://raw.githubusercontent.com/{repo}/main/{bestand}"
+    pogingen = len(STATUS_WACHTTIJDEN) + 1
+    reden = "?"
+    for poging in range(1, pogingen + 1):
+        try:
+            r = requests.get(url, timeout=30)
+            if r.status_code == 200:
+                return verwerk(r)
+            reden = f"status {r.status_code}"
+        except (requests.exceptions.RequestException, ValueError, ET.ParseError) as e:
+            reden = f"{type(e).__name__}: {e}"
+        if poging < pogingen:
+            wacht = STATUS_WACHTTIJDEN[poging - 1]
+            print(f"   {bestand} niet leesbaar ({reden}), poging {poging}/{pogingen}, "
+                  f"opnieuw over {wacht}s...")
+            time.sleep(wacht)
+    print(f"[ABORT] {bestand} na {pogingen} pogingen niet leesbaar ({reden}) - gestopt "
+          f"zonder verder iets te uploaden. De vorige feed blijft staan.")
+    sys.exit(1)
+
+
+def lees_status_json(bestand: str, soort, repo: str = "peterhoman/bol-repricing-be"):
+    """JSON-statusbestand lezen; soort is het verwachte type (dict of list)."""
+    def verwerk(r):
+        data = r.json()
+        if not isinstance(data, soort):
+            raise ValueError(f"onverwachte inhoud ({type(data).__name__})")
+        return data
+    return lees_statusbestand(bestand, verwerk, repo)
+
+
+# ---------------------------------------------------------------------------
 # Levertijd (toegevoegd 3/9)
 #
 # Waarom dit hier staat en niet alleen in measure_tolerance.py: sinds 3/9
@@ -772,14 +830,9 @@ class RepricingEngine:
         stateless run (e.g. a GitHub Actions run with no memory of previous
         runs) continue reducing prices from where the last run left off.
         """
-        url = "https://raw.githubusercontent.com/peterhoman/bol-repricing-be/main/repricing_current.xml"
-        result = {}
-        try:
-            r = requests.get(url, timeout=30)
-            if r.status_code != 200:
-                return result
-            root = ET.fromstring(r.content)
-            for product in root.findall('product'):
+        def verwerk(r):
+            result = {}
+            for product in ET.fromstring(r.content).findall('product'):
                 ean = product.findtext('ean', '').strip()
                 kp_text = product.findtext('klantprijs', '').strip()
                 if ean and kp_text:
@@ -787,9 +840,10 @@ class RepricingEngine:
                         result[ean] = float(kp_text)
                     except ValueError:
                         pass
-        except Exception as e:
-            print(f"   [WARN] Could not load last published klantprijzen: {e}")
-        return result
+            if not result:
+                raise ValueError("geen enkele klantprijs in de vorige feed")
+            return result
+        return lees_statusbestand("repricing_current.xml", verwerk)
 
     def load_big_gap(self) -> dict:
         """
@@ -805,14 +859,7 @@ class RepricingEngine:
         steps, but still exempt from the daily reset until a local check
         removes the EAN (because it won the buybox, or the gap has closed).
         """
-        url = "https://raw.githubusercontent.com/peterhoman/bol-repricing-be/main/big_gap.json"
-        try:
-            r = requests.get(url, timeout=15)
-            if r.status_code == 200:
-                return r.json()
-        except Exception:
-            pass
-        return {}
+        return lees_status_json("big_gap.json", dict)
 
     def load_no_competitor(self) -> set:
         """
@@ -838,14 +885,7 @@ class RepricingEngine:
         product page again (a competitor appeared, or our own offer became
         sellable) - see match_competitor_prices().
         """
-        url = "https://raw.githubusercontent.com/peterhoman/bol-repricing-be/main/no_competitor.json"
-        try:
-            r = requests.get(url, timeout=15)
-            if r.status_code == 200:
-                return set(r.json())
-        except Exception:
-            pass
-        return set()
+        return set(lees_status_json("no_competitor.json", list))
 
     def clamp_frozen_to_floor(self, frozen: dict) -> list:
         """
@@ -941,14 +981,7 @@ class RepricingEngine:
 
     def load_state(self) -> dict:
         """Fetch state.json from GitHub (tracks the date of the last repricing run)."""
-        url = "https://raw.githubusercontent.com/peterhoman/bol-repricing-be/main/state.json"
-        try:
-            r = requests.get(url, timeout=15)
-            if r.status_code == 200:
-                return r.json()
-        except Exception:
-            pass
-        return {}
+        return lees_status_json("state.json", dict)
 
     def load_master_tracked(self) -> list:
         """
@@ -976,14 +1009,7 @@ class RepricingEngine:
         CONFIRMS a win (moves it to frozen.json, which is the only proper
         way an EAN should leave active tracking).
         """
-        url = "https://raw.githubusercontent.com/peterhoman/bol-repricing-be/main/master_tracked.json"
-        try:
-            r = requests.get(url, timeout=15)
-            if r.status_code == 200:
-                return r.json()
-        except Exception:
-            pass
-        return []
+        return lees_status_json("master_tracked.json", list)
 
     def audit_tracking_consistency(self, adjustments: dict, frozen: dict, big_gap: dict,
                                     master_tracked: set, no_competitor: set = frozenset()) -> list:
@@ -1160,14 +1186,7 @@ class RepricingEngine:
         klantprijs indefinitely - never reduced further, never bumped back up
         (bumping up could immediately lose the buybox again).
         """
-        url = "https://raw.githubusercontent.com/peterhoman/bol-repricing-be/main/frozen.json"
-        try:
-            r = requests.get(url, timeout=15)
-            if r.status_code == 200:
-                return r.json()
-        except Exception:
-            pass
-        return {}
+        return lees_status_json("frozen.json", dict)
 
     def check_buybox(self, ean: str, session: requests.Session, seller_name: str = "Dreamhouse&Garden") -> dict:
         """

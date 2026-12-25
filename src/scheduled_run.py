@@ -247,7 +247,7 @@ def run(task_name):
                    if ln.strip().startswith(("[CSV]", "[MATCH]", "[DONE]", "[PROBE]", "[KEPT]", "[VAKANTIE]", "[WINKEL DICHT]", "[FEED]", "[CACHE]",
                                              "[XML] B-Living", "[XML] Maken",
                                              "[REVERTED]", "[AUTO]", "[ERROR]", "[STOP]",
-                                             "[GEWEIGERD]", "[LET OP]", "[AUDIT]",
+                                             "[GEWEIGERD]", "[LET OP]", "[AUDIT]", "[ABORT]",
                                              "[FLOOR]", "[WARN]", "TIMEOUT", "CRASH"))]
 
     entry = {

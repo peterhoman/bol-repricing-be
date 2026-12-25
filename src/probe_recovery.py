@@ -59,7 +59,7 @@ from pathlib import Path
 from datetime import datetime, date
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from phase2_repricing import RepricingEngine, vergelijk_levertijd, concurrent_is_trager
+from phase2_repricing import RepricingEngine, vergelijk_levertijd, concurrent_is_trager, lees_status_json
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -132,10 +132,9 @@ def github_headers():
 
 
 def fetch_json(filename, default=None):
-    r = requests.get(f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/{filename}", timeout=15)
-    if r.status_code == 200:
-        return r.json()
-    return default if default is not None else {}
+    # Onleesbaar = stoppen, nooit een lege lijst (25/12, zie lees_statusbestand).
+    return lees_status_json(filename, type(default) if default is not None else dict,
+                            GITHUB_REPO)
 
 
 def upload_json(data, filename, message):
