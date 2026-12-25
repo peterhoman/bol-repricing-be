@@ -1,22 +1,5 @@
 [
   {
-    "task": "morning",
-    "started": "2026-12-10T09:00:04",
-    "duration_s": 309,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[CSV] Dated file 20260920_bolcom_productinformatie.csv is older than the canonical CSV - left alone",
-      "[FEED] Downloading B-Living feed...",
-      "[MATCH] Checking 221 active EAN(s) for immediate price-matching...",
-      "[MATCH] Matched (undercut competitor): 220",
-      "[MATCH] Already winning (frozen now): 1",
-      "[MATCH] Hit minimum price floor: 181",
-      "[MATCH] Check failed: 15",
-      "[MATCH] No-competitor (exempt from daily reset): 31"
-    ]
-  },
-  {
     "task": "probe_start",
     "started": "2026-12-10T10:45:01",
     "duration_s": 165,
@@ -759,6 +742,23 @@
       "[CACHE] Kopie van de feed bewaard op GitHub (5264 klantprijzen): ok",
       "[DONE] Frozen total now: 177 (+11 new, -0 unfrozen)",
       "[DONE] Big-gap total now: 0 (+0 new, -0 cleared)"
+    ]
+  },
+  {
+    "task": "morning",
+    "started": "2026-12-25T09:00:05",
+    "duration_s": 291,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[CSV] Dated file 20260920_bolcom_productinformatie.csv is older than the canonical CSV - left alone",
+      "[FEED] Downloading B-Living feed...",
+      "[MATCH] Checking 217 active EAN(s) for immediate price-matching...",
+      "[MATCH] Matched (undercut competitor): 215",
+      "[MATCH] Already winning (frozen now): 2",
+      "[MATCH] Hit minimum price floor: 173",
+      "[MATCH] Check failed: 16",
+      "[MATCH] No-competitor (exempt from daily reset): 30"
     ]
   }
 ]
