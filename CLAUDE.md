@@ -1081,6 +1081,18 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    wordt. Onschadelijk: de prijs blijft staan. Mogelijke marge op 24/12
    hooguit €57,30 over 17 artikelen. Aan Peter gevraagd of het uitgezocht
    moet worden; nog geen antwoord.
+7. **7 koopblokken kwijt bij de sync van 26/12 (uitgezocht 27/12 00:20,
+   alleen gelezen):** 171 -> 164 bevroren. Twee verkopers: Woonuden-Damestas
+   (4 theelichthouders) en RC Hellevoet (3x Indi: pannenlap, ovenwant,
+   schort; "Op voorraad", in december niet eerder in ons log). Bij 5 van de
+   7 zitten zij EUR3,83-4,66 onder onze bodem: niets aan te doen. Bij 2
+   zijn wij goedkoper en winnen zij toch: 8717266342493 (wij 15,56, RC
+   Hellevoet 16,50) en 8716522113051 (wij 15,73, Woonuden 15,95). Geen
+   regelwijziging. Komt RC Hellevoet vaker terug, dan is dat een nieuwe
+   snelle verkoper om te volgen.
+   **Mislukte cloud-runs door 503 op `frozen.json`: twee**, 24/12 21:25 en
+   25/12 11:40 (run 51771975257), allebei voor valkuil 14 live ging.
+   Daarna t/m 26/12 21:25 38 van 38 groen.
 
 ### Samenwerking NL/BE
 
