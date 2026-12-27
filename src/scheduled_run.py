@@ -169,9 +169,12 @@ def normalize_dated_csv():
 # toe). Peter uploadt in die periode geen export.
 # 22/12 laat: Peter meldt levertijd weer 3-5 -> TOT 23/12 (t/m), eerste
 # optimize en sync weer op 24/12.
-WINKEL_DICHT_VAN = date(2026, 12, 21)
-WINKEL_DICHT_TOT = date(2026, 12, 23)
-WINKEL_DICHT_REDEN = "levertijd tijdelijk 4-8 dagen (feestdagen)"
+# 27/12 (Peters ja): levertijd weer 4-8 dagen rond oud en nieuw. Peter zet
+# hem wo 30/12 terug op 3-5 -> TOT 31/12 (t/m), optimize en sync weer vanaf
+# 1/1/2027. Zet hij hem later terug: TOT mee opschuiven.
+WINKEL_DICHT_VAN = date(2026, 12, 28)
+WINKEL_DICHT_TOT = date(2026, 12, 31)
+WINKEL_DICHT_REDEN = "levertijd tijdelijk 4-8 dagen (oud en nieuw)"
 WINKEL_DICHT_TAKEN = ("probe_start", "sync")
 
 

@@ -804,6 +804,11 @@ de pauze loopt.** **Zodra Peter meldt dat het weer 3-5 is: `TOT` op de
 dag DAARNA zetten** (bol wijst koopblokken pas na ~een dag opnieuw toe),
 dan weer exports uploaden. Eerste sync daarna ruimt op wat echt verloren
 is. Bordtaak 24/12 als geheugensteun.
+**Opnieuw 28/12 t/m 31/12 (Peters ja 27/12):** levertijd rond oud en nieuw
+weer 4-8 dagen; Peter zet hem wo 30/12 terug op 3-5. Optimize en sync
+slaan 28 t/m 31/12 over, geen export uploaden in die dagen, **eerste
+nieuwe export vr 1/1/2027**. Meldt hij wo 30/12 dat het later wordt: `TOT`
+en de uploaddatum mee opschuiven.
 **Opgeheven 22/12 (23:45):** Peter meldt levertijd weer 3-5 dagen.
 `WINKEL_DICHT_TOT` = 23/12 (t/m), dus 23/12 nog pauze; optimize en sync
 lopen weer vanaf 24/12. Eerste nieuwe export ook 24/12 (een export van
