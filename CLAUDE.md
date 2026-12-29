@@ -1118,6 +1118,15 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    de feed. Of Channable op EAN of artikelnummer koppelt is niet nagekeken.
    Getest: 19/19. Stoppen de artikelen, dan verdwijnen ze vanzelf zodra ze
    uit de feed zijn; lijsten `OUDE_EANS`/`OUDE_FOTOS` mogen dan weg.
+   **Controle op bol.com 29/12 17:47 (ruim 3 uur na live):** 31 van de 42
+   terug met ons aanbod, 11 van de 17 bevroren, alle 31 met een echte foto
+   (geen logo; 440506-D toont op bol alleen de doos). Prijs: 27 exact goed,
+   4 op de prijs van de run ervoor (200,05 i.p.v. 199,57: één
+   €0,50-stapje achter, normale vertraging). Nog niet terug: 440023-D,
+   440038-D, 440039-D en 440042-D (alleen andere verkopers) en 440579-D,
+   440582-D, 440584-D, 440593-D, 440594-D, 440597-D, 440599-D (bol vindt ze
+   niet, 404; op 440593-D na bevroren). Ze staan wel goed in onze XML, met
+   voorraad; oorzaak nog onbekend. Volgende controle 29/12 20:47.
 
 ### Samenwerking NL/BE
 
