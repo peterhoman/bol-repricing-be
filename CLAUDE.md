@@ -1136,6 +1136,17 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    11 en de 31 (alle velden gevuld, voorraad 10-229, zelfde soort prijs), dus
    de oorzaak zit na onze lijst (Channable of bol). De 6 bevroren stonden
    eerder wél bij ons op bol. Volgende controle 30/12 08:47.
+   **Oorzaak en naar de bodem (29/12 ~21:10, Peters ja):** 440579-D staat
+   in het verkoopaccount wél, met onze prijs en voorraad, maar "Niet te
+   koop" met 1 van 5 prijssterren; Peter: allemaal te duur. Vijf ervan
+   stonden sinds 16/10 bevroren op de volle prijs. **Gat in het systeem:**
+   toont bol een bevroren artikel niet (404), dan telt dat als mislukte
+   check, dus het ontdooit nooit en zakt nooit. Alle 11 op de bodem gezet:
+   één run in `frozen.json` op de bodemprijs (52603677226), daarna eruit.
+   De 7 die bol niet toont staan nu in `no_competitor.json` (geen dagelijkse
+   reset, blijven op de bodem); de 4 met een andere verkoper volgen de
+   gewone dagroute. Let op: wordt een van de 7 zichtbaar én bevroren, dan
+   kan optimize hem weer €5 per dag verhogen tot bol hem opnieuw verbergt.
 
 ### Samenwerking NL/BE
 
