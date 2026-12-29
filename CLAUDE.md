@@ -1107,7 +1107,17 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    8 gewone artikelen wel). 17 ervan zijn bevroren, 12 gevolgd. Bevroren
    prijzen blijven in `frozen.json` staan (404 = mislukte check, ontdooit
    niet) en gelden weer zodra de EAN terugkomt. Betekenis van "-D" onbekend;
-   Peter mailde Bas 29/12. EAN's NIET zelf aanvullen voor dat bekend is.
+   Peter mailde Bas 29/12.
+   **EAN's en foto's aangevuld, live 29/12 (Peters ja in deze chat; hij
+   wacht niet op Bas, "de voorraad klopt"):** `_vul_oude_eans` (42 vaste
+   nummers, alleen bij leeg EAN-veld en als de EAN nergens anders in de
+   feed staat) en `_vul_oude_fotos` (41, alleen zolang de feed het logo
+   "placeholder/default" op b-living.eu geeft; na de feedwissel van 4/1
+   volgen we vanzelf de feed). Zit in `load_bliving_feed`, dus ook in de
+   XML voor Channable. Artikelnummer blijft "-D", voorraad en klantprijs uit
+   de feed. Of Channable op EAN of artikelnummer koppelt is niet nagekeken.
+   Getest: 19/19. Stoppen de artikelen, dan verdwijnen ze vanzelf zodra ze
+   uit de feed zijn; lijsten `OUDE_EANS`/`OUDE_FOTOS` mogen dan weg.
 
 ### Samenwerking NL/BE
 
