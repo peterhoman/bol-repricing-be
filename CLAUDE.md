@@ -1098,6 +1098,10 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    **Mislukte cloud-runs door 503 op `frozen.json`: twee**, 24/12 21:25 en
    25/12 11:40 (run 51771975257), allebei voor valkuil 14 live ging.
    Daarna t/m 26/12 21:25 38 van 38 groen.
+   Derde mislukte run: 28/12 14:10 (52301865657), GitHub gaf 502 bij het
+   uploaden van de XML. De XML was er toch op gekomen (commit 002effa5,
+   14:10); alleen `state.json` is die run overgeslagen. Run van 15:10 groen.
+   Geen schade.
 8. **41 Sun Arts-artikelen zonder EAN in de feed (sinds 29/12, gemeld door
    de B-living-feedchat, gemeten 14:10):** artikelnummer kreeg "-D"
    (440013 -> 440013-D) en het EAN-veld is leeg; titel, prijs en voorraad
@@ -1126,7 +1130,12 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    440038-D, 440039-D en 440042-D (alleen andere verkopers) en 440579-D,
    440582-D, 440584-D, 440593-D, 440594-D, 440597-D, 440599-D (bol vindt ze
    niet, 404; op 440593-D na bevroren). Ze staan wel goed in onze XML, met
-   voorraad; oorzaak nog onbekend. Volgende controle 29/12 20:47.
+   voorraad; oorzaak nog onbekend.
+   **Controle 29/12 20:47:** zelfde 31 terug en dezelfde 11 niet; alle 31
+   prijzen nu exact goed. In onze XML is geen verschil te vinden tussen de
+   11 en de 31 (alle velden gevuld, voorraad 10-229, zelfde soort prijs), dus
+   de oorzaak zit na onze lijst (Channable of bol). De 6 bevroren stonden
+   eerder wél bij ons op bol. Volgende controle 30/12 08:47.
 
 ### Samenwerking NL/BE
 
