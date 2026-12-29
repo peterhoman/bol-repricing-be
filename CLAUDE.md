@@ -1098,6 +1098,16 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    **Mislukte cloud-runs door 503 op `frozen.json`: twee**, 24/12 21:25 en
    25/12 11:40 (run 51771975257), allebei voor valkuil 14 live ging.
    Daarna t/m 26/12 21:25 38 van 38 groen.
+8. **41 Sun Arts-artikelen zonder EAN in de feed (sinds 29/12, gemeld door
+   de B-living-feedchat, gemeten 14:10):** artikelnummer kreeg "-D"
+   (440013 -> 440013-D) en het EAN-veld is leeg; titel, prijs en voorraad
+   gelijk. Ook poef 7052GGJN01-D (al sinds 24/12). Wij koppelen op EAN, dus
+   zij gaan zonder prijsaanpassing en zonder EAN door naar Channable.
+   Op bol.com staat ons aanbod er bij geen van de 41 meer (controle: 8 van
+   8 gewone artikelen wel). 17 ervan zijn bevroren, 12 gevolgd. Bevroren
+   prijzen blijven in `frozen.json` staan (404 = mislukte check, ontdooit
+   niet) en gelden weer zodra de EAN terugkomt. Betekenis van "-D" onbekend;
+   Peter mailde Bas 29/12. EAN's NIET zelf aanvullen voor dat bekend is.
 
 ### Samenwerking NL/BE
 
