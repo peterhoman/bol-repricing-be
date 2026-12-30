@@ -1183,6 +1183,25 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    was dat 111 van 5284 (2,1%). De aanvulling gebeurt vóór die controle, dus
    ook honderden extra "-D" geven geen afkeuring (getest met 600).
 
+   **Controle op bol.com 30/12 18:04:** 61 van de 78 "-D" staan er weer van
+   ons, met echte foto en goede prijs (één liep één €0,50-stapje achter).
+   Beide kussens goed. 17 niet: 7 met alleen andere verkopers (de 4 van punt 8
+   plus 7016GST6215-D, 7027GSM6059-D, 7027GSM6069-D) en 10 die bol niet
+   toont (6 van punt 8 plus 7001G4139-D, 7001G4146-D, 7001G4148-D en
+   7108S0600L-D, reden niet nagekeken). Van de 6 op de bodem zijn er 2
+   zichtbaar: 8716522083057 en 8718483100101.
+   Poef konijnenvacht QXPKM (8716522088847): sinds 30/12 van bol BE af
+   (16:24 nagekeken; Peter haalde de punt uit de Channable-regel).
+10. **FOUT: de bodemlijst wordt elke ochtend om 09:00 toch teruggezet
+   (gevonden 30/12 18:10, NIET opgelost, wacht op Peters ja).**
+   `match_competitor_prices` (snelstart) kijkt alleen naar CSV + big_gap +
+   master_tracked, niet naar `no_competitor`. Wat alleen in die lijst staat,
+   valt uit `adjustments` en gaat op volle prijs de feed in; de cloud zakt
+   daarna ~€0,48 per run, hooguit ~€11,50 per dag. Op 30/12 gold dat voor 32
+   artikelen; o.a. 440579-D ging om 09:00 van 227,63 naar 248,29.
+   Voorstel: `| no_competitor` in `candidates`, optimize deze artikelen niet
+   laten verhogen, en ze daarna opnieuw op de bodem zetten.
+
 ### Samenwerking NL/BE
 
 Beide projecten bouwen dezelfde fixes, maar elk in de eigen repo met de eigen
