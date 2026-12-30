@@ -1192,15 +1192,27 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    zichtbaar: 8716522083057 en 8718483100101.
    Poef konijnenvacht QXPKM (8716522088847): sinds 30/12 van bol BE af
    (16:24 nagekeken; Peter haalde de punt uit de Channable-regel).
-10. **FOUT: de bodemlijst wordt elke ochtend om 09:00 toch teruggezet
-   (gevonden 30/12 18:10, NIET opgelost, wacht op Peters ja).**
-   `match_competitor_prices` (snelstart) kijkt alleen naar CSV + big_gap +
-   master_tracked, niet naar `no_competitor`. Wat alleen in die lijst staat,
-   valt uit `adjustments` en gaat op volle prijs de feed in; de cloud zakt
-   daarna ~€0,48 per run, hooguit ~€11,50 per dag. Op 30/12 gold dat voor 32
-   artikelen; o.a. 440579-D ging om 09:00 van 227,63 naar 248,29.
-   Voorstel: `| no_competitor` in `candidates`, optimize deze artikelen niet
-   laten verhogen, en ze daarna opnieuw op de bodem zetten.
+10. **Bodemlijst blijft op de bodem (LIVE sinds 31/12 00:50, commit
+   b45cc1a7, Peters ja).** Fout: `match_competitor_prices` (09:00) keek alleen
+   naar CSV + big_gap + master_tracked. Wat alleen in `no_competitor.json`
+   stond, ging elke ochtend op volle prijs de feed in (29 artikelen; o.a.
+   440579-D op 30/12 van 227,63 naar 248,29) en zakte daarna ~€0,48 per run.
+   Nu: (1) de ochtendtaak zet elk artikel van de lijst rechtstreeks op de
+   bodemprijs, ook bij een mislukte controle; (2) wordt het zichtbaar met ONS
+   koopblok, dan blijft het op de bodem en op de lijst en wordt het niet
+   vastgezet (ook niet door de sync), anders verhoogt optimize het €5 per dag
+   tot bol het weer verbergt; (3) alleen een ANDERE verkoper haalt het van de
+   lijst, en dan komt het in `master_tracked.json`; (4) optimize slaat de
+   lijst over. Drie artikelen staan in de lijst én in `frozen.json` (wij
+   winnen daar op volle prijs): bewust ongemoeid. Logregel `[MATCH]
+   Bodemlijst: ...`. "Check failed" in de ochtendtaak wordt hierdoor ~30
+   hoger; dat is normaal. Getest 21/21 met echte gegevens, andere artikelen
+   exact gelijk. Zes artikelen op 31/12 opnieuw op de bodem gezet (run
+   52865189544).
+   **Nog open (alleen gezien, niet gevraagd):** nieuwe verborgen artikelen
+   komen sinds half november niet meer op de lijst: bol geeft nu "search
+   status 404" in plaats van "no product url", en de code let alleen op die
+   laatste tekst. Op 30/12 ging het om 11 gevolgde artikelen.
 
 ### Samenwerking NL/BE
 
