@@ -1169,10 +1169,16 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    oude nummer staat ook nog in de feed.
    Eerste run 52761171776: groen, 78 EAN's en 77 foto's aangevuld, kussen
    hersteld, geen dubbele EAN, vaste prijzen gelijk, audit schoon.
-   **Antwoord Bas 30/12 (via de feedchat):** de "-D"-nummers zijn een fout
-   bij het importeren, Inkoop corrigeert alles; geen datum. Komt het oude
-   nummer met EAN terug, dan gebruikt het programma dat vanzelf en blijft
-   een "-D" ernaast onaangeroerd (getest). Niets terug te draaien.
+   **Antwoord Bas 30/12 (via de feedchat):** "Dit is niet goed gegaan met
+   importeren. Inkoop is nu bezig om alles te corrigeren." Wat precies fout
+   is, staat er niet bij: misschien alleen de lege EAN en foto, en blijft de
+   "-D" (zo denkt Peter). Beide kan zonder codewijziging: komt het oude
+   nummer terug, dan geldt dat; houdt de "-D" zijn nummer en krijgt hij zelf
+   EAN en foto, dan gaan die voor (nagebootst op de echte feed, 30/12).
+   Enige gevolg in dat tweede geval: de EAN's van banken 7027GSM9121 en
+   7027GSM9802 staan dan dubbel in onze XML (oud nummer + "-D"), met dezelfde
+   klantprijs (52,70) maar andere voorraad. Prijs klopt; wat Channable met
+   een dubbele EAN doet is niet nagekeken. Dan bekijken, nu niets doen.
    Vondst: de feed wordt afgekeurd als meer dan 5% geen EAN heeft; 30/12
    was dat 111 van 5284 (2,1%). De aanvulling gebeurt vóór die controle, dus
    ook honderden extra "-D" geven geen afkeuring (getest met 600).
