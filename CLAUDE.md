@@ -809,6 +809,8 @@ weer 4-8 dagen; Peter zet hem wo 30/12 terug op 3-5. Optimize en sync
 slaan 28 t/m 31/12 over, geen export uploaden in die dagen, **eerste
 nieuwe export vr 1/1/2027**. Meldt hij wo 30/12 dat het later wordt: `TOT`
 en de uploaddatum mee opschuiven.
+**30/12:** Peter heeft de levertijd weer op 3-5 dagen gezet. Planning
+ongewijzigd: pauze t/m 31/12, optimize en sync vanaf 1/1, eerste export 1/1.
 **Opgeheven 22/12 (23:45):** Peter meldt levertijd weer 3-5 dagen.
 `WINKEL_DICHT_TOT` = 23/12 (t/m), dus 23/12 nog pauze; optimize en sync
 lopen weer vanaf 24/12. Eerste nieuwe export ook 24/12 (een export van
@@ -1147,6 +1149,24 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    reset, blijven op de bodem); de 4 met een andere verkoper volgen de
    gewone dagroute. Let op: wordt een van de 7 zichtbaar én bevroren, dan
    kan optimize hem weer €5 per dag verhogen tot bol hem opnieuw verbergt.
+   **30/12 08:27:** 1 van de 11 is terug op de bodemprijs (440582-D, €171,01);
+   de andere 10 nog niet. Nog 6 bevroren artikelen toont bol niet, alle op
+   volle prijs (8014772136517, 8716522083057, 8716522073966, 4004947363262,
+   3700837100849, 8718483100101): naar de bodem alleen na Peters ja.
+9. **Automatische aanvulling voor "-D" (30/12 gebouwd en getest, NIET live,
+   wacht op Peters ja in deze chat):** 30/12 kwamen er 38 "-D" bij (nu 80).
+   Klaar in `output/klaar-d-aanvulling/` (niet op GitHub): `patch.py` maakt
+   de nieuwe `phase2_repricing.py`, `test.py` 33/33 op de echte feed. Het
+   programma onthoudt per artikelnummer de laatst bekende EAN en foto in
+   `artikel_geheugen.json` en vervangt de vaste lijsten `OUDE_EANS`/
+   `OUDE_FOTOS`. Regels en waarom: commentaarblok "Artikelgeheugen". Zet ook
+   een dubbele EAN recht (30/12: 7003GFBC02 kreeg de EAN van 7001BA009).
+   **Volgorde bij live zetten:** eerst `artikel_geheugen.json` op GitHub
+   (zonder dat bestand stopt elke run), dan de code. Daarna is het een
+   databestand: nooit vanuit deze map committen.
+   Vondst: de feed wordt afgekeurd als meer dan 5% geen EAN heeft; nu 111
+   van 5284 (2,1%). Bij ruim 150 extra "-D" zou dat gebeuren; met de
+   aanvulling niet (getest met 600 extra).
 
 ### Samenwerking NL/BE
 
