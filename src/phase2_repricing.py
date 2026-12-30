@@ -1045,11 +1045,18 @@ class RepricingEngine:
         big_gap.json), so they keep descending toward the price floor day
         after day until they're cheap enough to become sellable again.
 
-        An EAN leaves this list automatically as soon as a live check finds a
-        product page again (a competitor appeared, or our own offer became
-        sellable) - see match_competitor_prices().
+        An EAN leaves this list automatically as soon as a live check finds
+        ANOTHER seller - see match_competitor_prices(). If only our own offer
+        became sellable again it stays on the list, on the floor (31 Dec):
+        freezing it would let optimize raise it EUR5 a day until bol.com
+        hides it again.
         """
         return set(lees_status_json("no_competitor.json", list))
+
+    def _bodem_klantprijs(self, ean: str) -> float:
+        """Klantprijs that makes Channable publish this EAN at its current floor price."""
+        return self.calculate_klantprijs_for_target_price(
+            self.calculate_minimum_price(self.bliving_klantprijzen[ean]))
 
     def clamp_frozen_to_floor(self, frozen: dict) -> list:
         """
@@ -1706,7 +1713,17 @@ class RepricingEngine:
         frozen_lifted = self.clamp_frozen_to_floor(frozen)
         frozen_lifted += self.clamp_frozen_to_normal_price(frozen)
 
-        candidates = (set(self.products.keys()) | big_gap.keys() | master_tracked) - set(frozen.keys())
+        # Bodemlijst (31 Dec): no_competitor is included too. Without it every
+        # article that is ONLY on that list dropped out of `adjustments` and
+        # went back to the full price every morning at 09:00 (30 Dec: 29
+        # articles, e.g. 8717774825792 from 227.63 to 248.29), so bol.com kept
+        # hiding it. bodemlijst = the list as it was at the start of this run.
+        bodemlijst = set(no_competitor) - set(frozen.keys())
+        op_de_bodem = 0
+        volglijst_erbij = set()
+
+        candidates = (set(self.products.keys()) | big_gap.keys() | master_tracked
+                      | no_competitor) - set(frozen.keys())
         candidates = {ean for ean in candidates if ean in self.bliving_klantprijzen}
 
         session = requests.Session()
@@ -1730,6 +1747,11 @@ class RepricingEngine:
                 # descending toward the floor instead.
                 if error == "no product url in search results":
                     no_competitor.add(ean)
+                if ean in bodemlijst:
+                    adjustments[ean] = self._bodem_klantprijs(ean)
+                    op_de_bodem += 1
+                    time.sleep(0.3)
+                    continue
                 # Hold the last published (reduced) klantprijs instead of
                 # dropping the EAN from `adjustments` - a dropped EAN gets
                 # regenerated at the fresh FULL klantprijs, silently
@@ -1740,9 +1762,21 @@ class RepricingEngine:
                 time.sleep(0.3)
                 continue
 
-            # A product page resolved, so there IS an active seller again -
-            # normal repricing applies from here on.
-            no_competitor.discard(ean)
+            if ean in bodemlijst and result.get("has_buybox"):
+                # Visible again, thanks to the floor price. Keep it there and
+                # do not freeze it (see load_no_competitor).
+                adjustments[ean] = self._bodem_klantprijs(ean)
+                big_gap.pop(ean, None)
+                op_de_bodem += 1
+                time.sleep(0.3)
+                continue
+
+            # Another seller is active - normal repricing applies from here on.
+            # It must be tracked then, or tomorrow it is no candidate anymore.
+            if ean in no_competitor:
+                no_competitor.discard(ean)
+                if ean not in master_tracked:
+                    volglijst_erbij.add(ean)
 
             if result.get("has_buybox"):
                 # Already winning right now - freeze it instead of matching
@@ -1803,6 +1837,8 @@ class RepricingEngine:
         # the cloud run anyway, but a stale entry would linger forever).
         no_competitor -= set(newly_won)
         self.upload_json_to_github(sorted(no_competitor), "no_competitor.json")
+        if volglijst_erbij:
+            self.upload_json_to_github(sorted(master_tracked | volglijst_erbij), "master_tracked.json")
 
         from datetime import date
         self.upload_json_to_github({"date": date.today().isoformat()}, "state.json")
@@ -1819,6 +1855,8 @@ class RepricingEngine:
         print(f"[MATCH] Hit minimum price floor: {at_minimum}")
         print(f"[MATCH] Check failed: {failed}")
         print(f"[MATCH] No-competitor (exempt from daily reset): {len(no_competitor)}")
+        print(f"[MATCH] Bodemlijst: {op_de_bodem} op de bodemprijs gehouden, "
+              f"{len(bodemlijst - no_competitor)} eraf (andere verkoper)")
 
         return {
             "matched": len(adjustments) - len(frozen),

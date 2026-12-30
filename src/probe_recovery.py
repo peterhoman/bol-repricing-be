@@ -347,7 +347,9 @@ def phase_optimize(limit, dry_run=False):
     frozen = fetch_json("frozen.json", {})
     session = requests.Session()
 
-    todo = [e for e in frozen if e in engine.bliving_klantprijzen]
+    # Bodemlijst nooit verhogen: bol.com verbergt die artikelen boven de bodem.
+    no_competitor = engine.load_no_competitor()
+    todo = [e for e in frozen if e in engine.bliving_klantprijzen and e not in no_competitor]
     # Work through the list in a stable order, most headroom first, so a
     # capped run always spends its requests where the money is.
     todo.sort(key=lambda e: -(engine.calculate_normal_price(engine.bliving_klantprijzen[e])

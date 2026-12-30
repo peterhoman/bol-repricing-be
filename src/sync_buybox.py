@@ -118,6 +118,7 @@ def main():
     engine = RepricingEngine(CSV_URL)
     frozen = engine.load_frozen_eans()
     big_gap = engine.load_big_gap()
+    no_competitor = engine.load_no_competitor()
     last_published = engine.load_last_published_klantprijzen()
 
     session = requests.Session()
@@ -143,7 +144,9 @@ def main():
             continue
         result = engine.check_buybox(ean, session)
         if result.get("found"):
-            if result.get("has_buybox"):
+            if result.get("has_buybox") and ean in no_competitor:
+                pass  # bodemlijst: blijft op de bodem, niet bevriezen (zie load_no_competitor)
+            elif result.get("has_buybox"):
                 price = float(result.get("price"))
                 new_wins[ean] = engine.calculate_klantprijs_for_target_price(price)
             else:
