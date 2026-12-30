@@ -456,10 +456,11 @@ De map is sinds 12/9 weer netjes aan de tak `main` van
   vanuit deze map commit en pusht, overschrijft de echte data met een oude
   versie — op 12/9 was de lokale `frozen.json` 3 bytes (`{}`) tegen 3754 op
   GitHub: één `git add -A` en de hele bevroren-lijst was weg geweest.
-  Dit zijn ze (14 stuks): `frozen.json`, `master_tracked.json`,
+  Dit zijn ze (15 stuks): `frozen.json`, `master_tracked.json`,
   `big_gap.json`, `state.json`, `no_competitor.json`, `failed_checks.json`,
   `audit_report.json`, `automation_log.json`, `probe_history.json`,
   `probe_started.json`, `frozen_probe_backup.json`, `bliving_cache.json` (sinds 21/10),
+  `artikel_geheugen.json` (sinds 30/12),
   `bolcom_productinformatie.csv`, `repricing_current.xml`. Plus Peters
   handmatige uploads `Export.xlsx` en `bolcom_productinformatie.xlsx`.
   **Ze staan bewust NIET in `.gitignore`** — de scripts hebben ze juist op
@@ -1153,20 +1154,20 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    de andere 10 nog niet. Nog 6 bevroren artikelen toont bol niet, alle op
    volle prijs (8014772136517, 8716522083057, 8716522073966, 4004947363262,
    3700837100849, 8718483100101): naar de bodem alleen na Peters ja.
-9. **Automatische aanvulling voor "-D" (30/12 gebouwd en getest, NIET live,
-   wacht op Peters ja in deze chat):** 30/12 kwamen er 38 "-D" bij (nu 80).
-   Klaar in `output/klaar-d-aanvulling/` (niet op GitHub): `patch.py` maakt
-   de nieuwe `phase2_repricing.py`, `test.py` 33/33 op de echte feed. Het
-   programma onthoudt per artikelnummer de laatst bekende EAN en foto in
-   `artikel_geheugen.json` en vervangt de vaste lijsten `OUDE_EANS`/
-   `OUDE_FOTOS`. Regels en waarom: commentaarblok "Artikelgeheugen". Zet ook
-   een dubbele EAN recht (30/12: 7003GFBC02 kreeg de EAN van 7001BA009).
-   **Volgorde bij live zetten:** eerst `artikel_geheugen.json` op GitHub
-   (zonder dat bestand stopt elke run), dan de code. Daarna is het een
-   databestand: nooit vanuit deze map committen.
-   Vondst: de feed wordt afgekeurd als meer dan 5% geen EAN heeft; nu 111
-   van 5284 (2,1%). Bij ruim 150 extra "-D" zou dat gebeuren; met de
-   aanvulling niet (getest met 600 extra).
+9. **Automatische aanvulling voor "-D" (live gezet 30/12 14:40, Peters ja
+   in deze chat):** 30/12 kwamen er 38 "-D" bij (nu 80). Het programma
+   onthoudt per artikelnummer de laatst bekende EAN en foto in
+   `artikel_geheugen.json` en vult die aan bij een "-D" met leeg EAN-veld of
+   logo; vervangt de vaste lijsten `OUDE_EANS`/`OUDE_FOTOS`. Regels en waarom:
+   commentaarblok "Artikelgeheugen" in `phase2_repricing.py`. Zet ook een
+   dubbele EAN recht (30/12: 7003GFBC02 kreeg de EAN van 7001BA009). Getest
+   33/33 op de echte feed. **Zonder `artikel_geheugen.json` op GitHub stopt
+   elke run** (valkuil 14); het is een databestand, nooit vanuit deze map
+   committen. 7027GSM9121-D en 7027GSM9802-D worden bewust overgeslagen: het
+   oude nummer staat ook nog in de feed.
+   Vondst: de feed wordt afgekeurd als meer dan 5% geen EAN heeft; 30/12
+   was dat 111 van 5284 (2,1%). De aanvulling gebeurt vóór die controle, dus
+   ook honderden extra "-D" geven geen afkeuring (getest met 600).
 
 ### Samenwerking NL/BE
 

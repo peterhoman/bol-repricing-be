@@ -448,114 +448,152 @@ class RepricingEngine:
         return ""
 
     # ------------------------------------------------------------------
-    # Oude EAN's aanvullen bij "-D"-artikelen (29 Dec, Peters verzoek via de
-    # B-living-feedchat). Op 29/12 kregen 41 Sun Arts-artikelen (en op 24/12
-    # een poef) "-D" achter het artikelnummer en een leeg EAN-veld, waardoor
-    # ons aanbod bij bol.com verdween: alles koppelt op EAN. Alleen voor deze
-    # vaste lijst, alleen als het EAN-veld leeg is, en alleen als de oude EAN
-    # nergens anders in de feed staat. Vult B-Living de EAN zelf weer in, dan
-    # doet dit vanzelf niets meer. Het artikelnummer blijft bewust "-D": dat
-    # is het nummer waaronder B-Living het artikel nu voert.
+    # Artikelgeheugen: oude EAN en foto bij "-D"-artikelen (30 Dec).
+    #
+    # Waarom: B-Living zet sinds 24/12 bij steeds meer artikelen "-D" achter
+    # het artikelnummer (42 op 29/12, 80 op 30/12), met een leeg EAN-veld en
+    # hun logo als foto. Alles koppelt op EAN, dus ons aanbod verdween dan bij
+    # bol.com. Vervangt de vaste lijsten van 29/12. artikel_geheugen.json op
+    # GitHub onthoudt per artikelnummer de laatst bekende EAN en echte foto:
+    #   {"bewaard": <tijd>, "artikelen": {"440013": [ean, foto], ...}}
+    # Regels:
+    # - Een lege EAN, een EAN die bij meer artikelen tegelijk staat, of een
+    #   logo overschrijft nooit iets in het geheugen. Wat wij zelf aanvullen
+    #   komt er ook niet in (er wordt geleerd van de feed VOOR het aanvullen).
+    # - Alleen aanvullen als het veld leeg is; geeft B-Living zelf iets, dan
+    #   gaat dat voor. Het artikelnummer blijft bewust "-D".
+    # - Staat het oude nummer zelf nog in de feed, of is de EAN al in gebruik,
+    #   dan blijft de "-D" zoals hij is (anders dezelfde EAN dubbel).
+    # - Foto alleen terug als het logo op hetzelfde domein staat als de oude
+    #   foto: bij de feedwissel van 4-1-2027 verhuizen de foto's en kunnen de
+    #   oude links stoppen.
+    # - Geheugen onleesbaar = hele run stopt zonder upload (valkuil 14); anders
+    #   zouden deze artikelen in een keer hun EAN verliezen.
+    # Bijschrijven bij een nieuw nummer of andere EAN meteen, voor alleen
+    # foto's hooguit 1x per dag: bij ~180 artikelen wisselt de foto dagelijks.
     # ------------------------------------------------------------------
-    OUDE_EANS = {
-        "440013-D": "8717774820131", "440014-D": "8717774820148", "440018-D": "8717774820186",
-        "440019-D": "8717774820193", "440022-D": "8717774820223", "440023-D": "8717774820230",
-        "440038-D": "8717774820384", "440039-D": "8717774820391", "440042-D": "8717774820421",
-        "440066-D": "8717774820667", "440067-D": "8717774820674", "440068-D": "8717774820681",
-        "440100-D": "8717774821008", "440101-D": "8717774821015", "440409-D": "8717774824092",
-        "440504-D": "8717774825044", "440505-D": "8717774825051", "440506-D": "8717774825068",
-        "440507-D": "8717774825075", "440511-D": "8717774825112", "440569-D": "8717774825693",
-        "440579-D": "8717774825792", "440582-D": "8717774825822", "440584-D": "8717774825846",
-        "440587-D": "8717774825877", "440592-D": "8717774825921", "440593-D": "8717774825938",
-        "440594-D": "8717774825945", "440597-D": "8717774825976", "440599-D": "8717774825990",
-        "440700-D": "8717774827000", "440705-D": "8717774827055", "440706-D": "8717774827062",
-        "440710-D": "8717774827109", "440711-D": "8717774827116", "440715-D": "8717774827154",
-        "440716-D": "8717774827161", "440720-D": "8717774827208", "440721-D": "8717774827215",
-        "440725-D": "8717774827253", "440726-D": "8717774827260", "7052GGJN01-D": "8717266380051",
-    }
+    GEHEUGEN_FILE = "artikel_geheugen.json"
+    GEHEUGEN_FOTO_UREN = 24
+    LOGO_VANAF = 10     # elke echte foto hoort bij 1 artikel; 10x dezelfde = een logo
 
-    # Ook de foto werd bij de 41 Sun Arts-artikelen vervangen door het logo van
-    # B-Living. Oude fotolink terug, alleen zolang de feed dat logo op het
-    # oude adres (b-living.eu) geeft. Komt er een echte foto, of verhuist de
-    # feed op 4-1-2027 naar het nieuwe domein, dan volgen we gewoon de feed.
-    FOTO_BASIS = "https://www.b-living.eu/media/catalog/product/4/4/"
-    FOTO_LOGO = ("https://www.b-living.eu/", "placeholder/default")
-    OUDE_FOTOS = {
-        "440013-D": "440013-0-58ea53fe1aeb280cef2893fb423c97da98f74e427a6b60eda0caa00e42630950.jpg",
-        "440014-D": "440014-0-58ea53fe1aeb280cef2893fb423c97da98f74e427a6b60eda0caa00e42630950.jpg",
-        "440018-D": "440018-0-f5b1f6ae0ea86819facf7331a82626badb918f8e940a466c269921a9e3b48df2.jpg",
-        "440019-D": "440019-0-f5b1f6ae0ea86819facf7331a82626badb918f8e940a466c269921a9e3b48df2.jpg",
-        "440022-D": "440022-0-99f8f9a0f6bb75e33752a73bc3f2f9078861e594af8b6d73b770f698c30c9ef4.jpg",
-        "440023-D": "440023-0-99f8f9a0f6bb75e33752a73bc3f2f9078861e594af8b6d73b770f698c30c9ef4.jpg",
-        "440038-D": "440038-0-52b278ca5c94c34acab8c5dfb5b85a8109983a26a6947d30405ccdb793050a4b.jpg",
-        "440039-D": "440039-0-52b278ca5c94c34acab8c5dfb5b85a8109983a26a6947d30405ccdb793050a4b.jpg",
-        "440042-D": "440042-0-b2e51b3ff56ca79044190fc797da5c53e37d4534d30978fbf0c1435bb4fc1f32.jpg",
-        "440066-D": "440066-0-3111231b7e5872e111ac02563e90de02d027788564d9a0dc8c51921a2446e956.jpg",
-        "440067-D": "440067-0-3111231b7e5872e111ac02563e90de02d027788564d9a0dc8c51921a2446e956.jpg",
-        "440068-D": "440068-0-fb1951b407df2c0ca53fc884c2f3abf19939531882f670e6cedc2d5222d6fbf7.jpg",
-        "440100-D": "440100-0-25acbe978ce01a35b3b9cb202ce39bf17b37e32359967f242b9f138547ea4772.jpg",
-        "440101-D": "440101-0-25acbe978ce01a35b3b9cb202ce39bf17b37e32359967f242b9f138547ea4772.jpg",
-        "440409-D": "440409-0-79bb893bb2a4fe50ac14bcdef4c75e63f7d849cca4840c122d5f7afa463d5203.jpg",
-        "440504-D": "440504-0-32f6d68f627e12ef0ff166f3c3ab9c81f864279bfd4ee9eca2b8575bfedfd3d2.jpg",
-        "440505-D": "440505-0-32f6d68f627e12ef0ff166f3c3ab9c81f864279bfd4ee9eca2b8575bfedfd3d2.jpg",
-        "440506-D": "440506-0-746fec2f19fd704a1f3292d942f5a9d9adc1d74ef1ad00f9346b17aa15211f92.jpg",
-        "440507-D": "440507-0-746fec2f19fd704a1f3292d942f5a9d9adc1d74ef1ad00f9346b17aa15211f92.jpg",
-        "440511-D": "440511-0-075c67adbd3d2411786efca0c9a615f59a862a595f7820a9bc49b87376152467.jpg",
-        "440569-D": "440569-0-984a965220db7a751b8fca2b7ca1b8c914d1350493b3014de5e2518e0e3fc8fa.jpg",
-        "440579-D": "440579-0-984a965220db7a751b8fca2b7ca1b8c914d1350493b3014de5e2518e0e3fc8fa.jpg",
-        "440582-D": "440582-0-62e9be04b54ad3e3d6edb3faa0367394fd1ddd5e7705970af2109b3cc10ce168.jpg",
-        "440584-D": "440584-0-10a2bfe8bd4cb346d5b2bb7cccc76584c7742f3eb1c31500cc7e67663061bbdd.jpg",
-        "440587-D": "440587-0-7b7210f904814613b78d0a54f5a7be525ea8be35c6879ff558e2c38b73a84098.jpg",
-        "440592-D": "440592-0-62e9be04b54ad3e3d6edb3faa0367394fd1ddd5e7705970af2109b3cc10ce168.jpg",
-        "440593-D": "440593-0-8d6be5f7a63c1dcb70bb05c55d735f13958c3ec3c91e7ccee911f70bad9ac14e.jpg",
-        "440594-D": "440594-0-10a2bfe8bd4cb346d5b2bb7cccc76584c7742f3eb1c31500cc7e67663061bbdd.jpg",
-        "440597-D": "440597-0-7b7210f904814613b78d0a54f5a7be525ea8be35c6879ff558e2c38b73a84098.jpg",
-        "440599-D": "440599-0-5e97e72fa4901fce1e5a02fe5645bab08bb2880371bd0f878f8fb15ec5d23400.jpg",
-        "440700-D": "440700-0-cb9143eb53fb0972f509b5a60d3228da72ce8434638a732ecb5dc050017c9212.jpg",
-        "440705-D": "440705-0-08692fe3cb9237bef304538976d511c9091bc7b5568be5007b72bc9c49f26387.jpg",
-        "440706-D": "440706-0-8c354074aeb6d6b33950a9a405b1df41802e0602ab7d123fb791c7a865f991eb.jpg",
-        "440710-D": "440710-0-b568a6d3e92c7608d1b70c61e4b0d73e307f8952880579802eaec422de0a9e0c.jpg",
-        "440711-D": "440711-0-581a024e587da5dfe9f502233e82f43e54ed19e5fafb7c8f0925fbe83831eba6.jpg",
-        "440715-D": "440715-0-019fa5b9092e0a5fdadcce86824065cce737270592de083723f93781a9f091d0.jpg",
-        "440716-D": "440716-0-14baaaeb8b2945957bb5fe2f86346bbc8ce9bfe0950f4358b58dfb4164293e92.jpg",
-        "440720-D": "440720-0-fd4997adb8c434dd03a4583da16f2e46379c34e35dcb2f61d8950220581b2fbd.jpg",
-        "440721-D": "440721-0-5a9f18d380df5e616c2f4ad4320cd89832b5abf89e7256710049207beb71a1e1.jpg",
-        "440725-D": "440725-0-38b0c9eee3acfe1cc4a4ed1d94b8324e0745e2bbe21bbda1012bec813da9f476.jpg",
-        "440726-D": "440726-0-65bfe1bdf1f405c0a0e2e6214415ea5a229a6453ec150e8024face13952d7345.jpg",
-    }
+    def _lees_geheugen(self) -> dict:
+        def verwerk(r):
+            data = r.json()
+            if not isinstance(data, dict) or not isinstance(data.get("artikelen"), dict) or not data["artikelen"]:
+                raise ValueError("onverwachte inhoud")
+            return data
+        return lees_statusbestand(self.GEHEUGEN_FILE, verwerk)
 
-    def _vul_oude_fotos(self, root) -> int:
-        """Put the old photo back where the feed only gives B-Living's logo. Modifies root, returns the count."""
-        begin, logo = self.FOTO_LOGO
-        gevuld = 0
-        for product in root.findall('product'):
-            foto = self.OUDE_FOTOS.get((product.findtext('sku') or '').strip())
-            elem = product.find('image')
-            nu = (elem.text or '').strip() if elem is not None else ''
-            if foto and nu.startswith(begin) and logo in nu:
-                elem.text = self.FOTO_BASIS + foto
-                gevuld += 1
-        return gevuld
+    @staticmethod
+    def _veld(product, naam: str) -> str:
+        return (product.findtext(naam) or '').strip()
 
-    def _vul_oude_eans(self, root) -> int:
-        """Fill the old EAN into the known "-D" products that lost it. Modifies root, returns the count."""
-        producten = root.findall('product')
-        aanwezig = {(p.findtext('ean') or '').strip() for p in producten}
-        gevuld = 0
-        for product in producten:
-            ean = self.OUDE_EANS.get((product.findtext('sku') or '').strip())
-            if not ean or (product.findtext('ean') or '').strip() or ean in aanwezig:
+    @staticmethod
+    def _domein(link: str) -> str:
+        return link.split('/')[2].lower() if link.count('/') > 2 else ''
+
+    def _logo_fotos(self, producten) -> set:
+        """Photo links in this feed that are a logo/placeholder instead of a real photo."""
+        telling = {}
+        for p in producten:
+            foto = self._veld(p, 'image')
+            telling[foto] = telling.get(foto, 0) + 1
+        return {f for f, n in telling.items()
+                if not f or n >= self.LOGO_VANAF or 'placeholder' in f.lower() or 'placholder' in f.lower()}
+
+    def _leer_artikelen(self, producten, logos: set, artikelen: dict) -> tuple:
+        """Learn EAN + photo per sku from the untouched feed. Returns (new memory, changed eans, changed photos)."""
+        telling = {}
+        for p in producten:
+            ean = self._veld(p, 'ean')
+            telling[ean] = telling.get(ean, 0) + 1
+        nieuw, eans, fotos = dict(artikelen), 0, 0
+        for p in producten:
+            sku, ean, foto = (self._veld(p, v) for v in ('sku', 'ean', 'image'))
+            if not sku:
                 continue
-            elem = product.find('ean')
-            if elem is None:
-                elem = ET.Element('ean')
-                merk = product.find('merk')     # zelfde plek als bij de andere producten
-                product.insert(list(product).index(merk) if merk is not None else len(product), elem)
-                elem.tail = "\n      \t"
-            elem.text = ean
-            aanwezig.add(ean)
-            gevuld += 1
-        return gevuld
+            oud_ean, oud_foto = artikelen.get(sku) or ('', '')
+            if not (ean.isdigit() and 8 <= len(ean) <= 14 and telling[ean] == 1):
+                ean = oud_ean
+            if foto in logos:
+                foto = oud_foto
+            if (ean, foto) != (oud_ean, oud_foto):
+                nieuw[sku] = [ean, foto]
+                eans += ean != oud_ean
+                fotos += foto != oud_foto
+        return nieuw, eans, fotos
+
+    def _zet_ean(self, product, ean: str):
+        elem = product.find('ean')
+        if elem is None:
+            elem = ET.Element('ean')
+            merk = product.find('merk')     # zelfde plek als bij de andere producten
+            product.insert(list(product).index(merk) if merk is not None else len(product), elem)
+            elem.tail = "\n      \t"
+        elem.text = ean
+
+    def _vul_d_artikelen(self, producten, logos: set, artikelen: dict) -> tuple:
+        """Fill the last known EAN/photo into "-D" products. Modifies them; returns (eans, photos, skipped)."""
+        skus = {self._veld(p, 'sku') for p in producten}
+        aanwezig = {self._veld(p, 'ean') for p in producten}
+        eans, fotos, overgeslagen = 0, 0, []
+        for p in producten:
+            sku = self._veld(p, 'sku')
+            if not sku.endswith('-D'):
+                continue
+            oud = sku[:-2]
+            if oud in skus:
+                overgeslagen.append(f"{sku} (oude nummer staat ook nog in de feed)")
+                continue
+            eigen, vorig = artikelen.get(sku) or ('', ''), artikelen.get(oud) or ('', '')
+            if not self._veld(p, 'ean'):
+                ean = eigen[0] or vorig[0]
+                if not ean:
+                    overgeslagen.append(f"{sku} (geen oude EAN bekend)")
+                elif ean in aanwezig:
+                    overgeslagen.append(f"{sku} (EAN {ean} staat al bij een ander artikel)")
+                else:
+                    self._zet_ean(p, ean)
+                    aanwezig.add(ean)
+                    eans += 1
+            nu, foto, elem = self._veld(p, 'image'), eigen[1] or vorig[1], p.find('image')
+            if elem is not None and nu in logos and foto and self._domein(nu) == self._domein(foto):
+                elem.text = foto
+                fotos += 1
+        return eans, fotos, overgeslagen
+
+    def _herstel_dubbele_eans(self, producten, artikelen: dict) -> list:
+        """
+        Same EAN on two products (30 Dec: 7003GFBC02 kreeg de EAN van 7001BA009): give the
+        one that used to have another EAN its own back, if the other one is the known owner.
+        """
+        per_ean = {}
+        for p in producten:
+            if self._veld(p, 'ean'):
+                per_ean.setdefault(self._veld(p, 'ean'), []).append(p)
+        hersteld = []
+        for ean, groep in list(per_ean.items()):
+            if len(groep) < 2 or not any((artikelen.get(self._veld(p, 'sku')) or ('',))[0] == ean for p in groep):
+                continue
+            for p in groep:
+                eigen = (artikelen.get(self._veld(p, 'sku')) or ('',))[0]
+                if eigen and eigen != ean and eigen not in per_ean:
+                    self._zet_ean(p, eigen)
+                    per_ean[eigen] = [p]
+                    hersteld.append(f"{self._veld(p, 'sku')} ({ean} -> {eigen})")
+        return hersteld
+
+    def _bewaar_geheugen(self, geheugen: dict, nieuw: dict, eans: int, fotos: int):
+        """Store the memory after an approved feed. A failed upload is harmless: the next run learns it again."""
+        try:
+            oud = datetime.fromisoformat(geheugen["bewaard"])
+        except (KeyError, TypeError, ValueError):
+            oud = datetime.min
+        if not eans and not (fotos and datetime.now() - oud > timedelta(hours=self.GEHEUGEN_FOTO_UREN)):
+            return
+        ok = self.upload_json_to_github({"bewaard": datetime.now().isoformat(timespec="seconds"),
+                                         "artikelen": nieuw}, self.GEHEUGEN_FILE)
+        print(f"   [FEED] Artikelgeheugen bijgewerkt ({eans} EAN's, {fotos} foto's): {'ok' if ok else 'MISLUKT'}")
 
     def load_bliving_feed(self):
         """Download B-Living XML feed and extract klantprijzen + titles."""
@@ -573,15 +611,20 @@ class RepricingEngine:
 
             root = ET.fromstring(response.content)
             feed_bytes = response.content
-            gevuld = self._vul_oude_eans(root)
-            fotos = self._vul_oude_fotos(root)
-            if fotos:
-                print(f"   [FEED] Oude foto teruggezet bij {fotos} artikelen met -D (B-Living gaf alleen het logo)")
-            if gevuld or fotos:
+            producten = root.findall('product')
+            geheugen = self._lees_geheugen()
+            logos = self._logo_fotos(producten)
+            geleerd = self._leer_artikelen(producten, logos, geheugen["artikelen"])
+            hersteld = self._herstel_dubbele_eans(producten, geleerd[0])
+            gevuld, fotos, niet = self._vul_d_artikelen(producten, logos, geleerd[0])
+            if gevuld or fotos or hersteld:
                 # Ook in de XML voor Channable, niet alleen in de prijsberekening.
                 feed_bytes = ET.tostring(root, encoding='utf-8', xml_declaration=True)
-            if gevuld:
-                print(f"   [FEED] Oude EAN aangevuld bij {gevuld} artikelen met -D (B-Living liet het EAN-veld leeg)")
+                print(f"   [FEED] Artikelen met -D aangevuld: {gevuld}x oude EAN, {fotos}x oude foto")
+            if hersteld:
+                print(f"   [FEED] Dubbele EAN hersteld: {', '.join(hersteld)}")
+            if niet:
+                print(f"   [FEED] {len(niet)} artikelen met -D niet aangevuld: {', '.join(niet[:15])}")
 
             prijzen, titels, overgeslagen = {}, {}, 0
             for product in root.findall('product'):
@@ -618,6 +661,7 @@ class RepricingEngine:
             print(f"   Loaded {len(self.bliving_klantprijzen)} klantprijzen from B-Living")
             self.bliving_feed_bytes = feed_bytes
             self._save_bliving_cache(kopie)
+            self._bewaar_geheugen(geheugen, *geleerd)
             return True
         except Exception as e:
             print(f"   Error: {self._verberg_feedadres(e)}")
