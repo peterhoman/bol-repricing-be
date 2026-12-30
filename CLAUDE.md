@@ -1153,8 +1153,10 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    **30/12 08:27:** 1 van de 11 is terug op de bodemprijs (440582-D, €171,01);
    de andere 10 nog niet. Nog 6 bevroren artikelen toont bol niet, alle op
    volle prijs (8014772136517, 8716522083057, 8716522073966, 4004947363262,
-   3700837100849, 8718483100101): naar de bodem alleen na Peters ja.
-9. **Automatische aanvulling voor "-D" (live gezet 30/12 14:40, Peters ja
+   3700837100849, 8718483100101): op 30/12 14:36 naar de bodem gezet (Peters ja),
+   zelfde manier: één run vast op de bodemprijs, daarna uit `frozen.json`
+   (159 → 153) en in `no_competitor.json`.
+9. **Automatische aanvulling voor "-D" (LIVE sinds 30/12 14:35, commit 4dae28ce, Peters ja
    in deze chat):** 30/12 kwamen er 38 "-D" bij (nu 80). Het programma
    onthoudt per artikelnummer de laatst bekende EAN en foto in
    `artikel_geheugen.json` en vult die aan bij een "-D" met leeg EAN-veld of
@@ -1165,6 +1167,8 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    elke run** (valkuil 14); het is een databestand, nooit vanuit deze map
    committen. 7027GSM9121-D en 7027GSM9802-D worden bewust overgeslagen: het
    oude nummer staat ook nog in de feed.
+   Eerste run 52761171776: groen, 78 EAN's en 77 foto's aangevuld, kussen
+   hersteld, geen dubbele EAN, vaste prijzen gelijk, audit schoon.
    Vondst: de feed wordt afgekeurd als meer dan 5% geen EAN heeft; 30/12
    was dat 111 van 5284 (2,1%). De aanvulling gebeurt vóór die controle, dus
    ook honderden extra "-D" geven geen afkeuring (getest met 600).
