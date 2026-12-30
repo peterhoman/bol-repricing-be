@@ -1169,6 +1169,10 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    oude nummer staat ook nog in de feed.
    Eerste run 52761171776: groen, 78 EAN's en 77 foto's aangevuld, kussen
    hersteld, geen dubbele EAN, vaste prijzen gelijk, audit schoon.
+   **Antwoord Bas 30/12 (via de feedchat):** de "-D"-nummers zijn een fout
+   bij het importeren, Inkoop corrigeert alles; geen datum. Komt het oude
+   nummer met EAN terug, dan gebruikt het programma dat vanzelf en blijft
+   een "-D" ernaast onaangeroerd (getest). Niets terug te draaien.
    Vondst: de feed wordt afgekeurd als meer dan 5% geen EAN heeft; 30/12
    was dat 111 van 5284 (2,1%). De aanvulling gebeurt vóór die controle, dus
    ook honderden extra "-D" geven geen afkeuring (getest met 600).
