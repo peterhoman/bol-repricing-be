@@ -532,6 +532,31 @@ class RepricingEngine:
             elem.tail = "\n      \t"
         elem.text = ean
 
+    # Oude EAN vasthouden (31 Dec, Peters ja; NL doet hetzelfde). B-Living gaf
+    # deze drie kussens op 31-12 een andere EAN die bol.com niet kent (404),
+    # terwijl ons aanbod onder de oude EAN gewoon te koop stond. Alleen zolang
+    # de feed PRECIES de nieuwe EAN geeft; bij elke andere waarde volgen we de
+    # feed. Vraag ligt bij Inkoop van B-Living: is de nieuwe toch goed, dan
+    # de regel hier weghalen.
+    EAN_VASTHOUDEN = {  # artikelnummer: (EAN in de feed, EAN die wij gebruiken)
+        "7003GFBS21": ("8717266006531", "8717266386343"),   # Jumbo Dots geel
+        "7003GGRA05": ("8717266009020", "8717266433382"),   # Boston groen
+        "7003GGRH33": ("8717266009365", "8717266001659"),   # Twisted Brooklyn groen
+    }
+
+    def _houd_eans_vast(self, producten) -> list:
+        """Give the EAN_VASTHOUDEN articles their old EAN back. Modifies them; returns the skus."""
+        aanwezig = {self._veld(p, 'ean') for p in producten}
+        gedaan = []
+        for p in producten:
+            sku = self._veld(p, 'sku')
+            nieuw, oud = self.EAN_VASTHOUDEN.get(sku) or ('', '')
+            if nieuw and self._veld(p, 'ean') == nieuw and oud not in aanwezig:
+                self._zet_ean(p, oud)
+                aanwezig.add(oud)
+                gedaan.append(sku)
+        return gedaan
+
     def _vul_d_artikelen(self, producten, logos: set, artikelen: dict) -> tuple:
         """Fill the last known EAN/photo into "-D" products. Modifies them; returns (eans, photos, skipped)."""
         skus = {self._veld(p, 'sku') for p in producten}
@@ -614,13 +639,16 @@ class RepricingEngine:
             producten = root.findall('product')
             geheugen = self._lees_geheugen()
             logos = self._logo_fotos(producten)
+            vast = self._houd_eans_vast(producten)  # before learning: the memory keeps the old EAN too
             geleerd = self._leer_artikelen(producten, logos, geheugen["artikelen"])
             hersteld = self._herstel_dubbele_eans(producten, geleerd[0])
             gevuld, fotos, niet = self._vul_d_artikelen(producten, logos, geleerd[0])
-            if gevuld or fotos or hersteld:
+            if gevuld or fotos or hersteld or vast:
                 # Ook in de XML voor Channable, niet alleen in de prijsberekening.
                 feed_bytes = ET.tostring(root, encoding='utf-8', xml_declaration=True)
                 print(f"   [FEED] Artikelen met -D aangevuld: {gevuld}x oude EAN, {fotos}x oude foto")
+            if vast:
+                print(f"   [FEED] Oude EAN vastgehouden: {', '.join(vast)}")
             if hersteld:
                 print(f"   [FEED] Dubbele EAN hersteld: {', '.join(hersteld)}")
             if niet:
@@ -1028,7 +1056,8 @@ class RepricingEngine:
     def load_no_competitor(self) -> set:
         """
         Fetch no_competitor.json from GitHub: EANs whose live buybox check
-        structurally fails with "no product url in search results".
+        structurally fails with "no product url in search results", or (since
+        31 Dec) with "search status 404" in two morning runs in a row.
 
         That error does NOT mean the article is delisted - it means bol.com's
         search returns no product page at all because there is no active
@@ -1052,6 +1081,26 @@ class RepricingEngine:
         hides it again.
         """
         return set(lees_status_json("no_competitor.json", list))
+
+    VERBORGEN_FOUT = "search status 404"
+    VERBORGEN_MAX = 20
+    VERBORGEN_DAGEN = 3
+
+    def _vorige_verborgen(self, bestand: str = "failed_checks.json") -> set:
+        """
+        EANs that bol.com hid in the previous run: failed_checks.json for the
+        morning run, verborgen_vast.json (frozen articles) for the sync.
+        Empty if that run was today (a second run is not a second day) or
+        more than VERBORGEN_DAGEN days ago (pc was off).
+        """
+        vorige = lees_status_json(bestand, dict)
+        try:
+            dagen = (datetime.now().date() - datetime.fromisoformat(vorige["date"]).date()).days
+        except (KeyError, TypeError, ValueError):
+            return set()
+        if not 1 <= dagen <= self.VERBORGEN_DAGEN:
+            return set()
+        return {ean for ean, fout in (vorige.get("failed") or {}).items() if fout == self.VERBORGEN_FOUT}
 
     def _bodem_klantprijs(self, ean: str) -> float:
         """Klantprijs that makes Channable publish this EAN at its current floor price."""
@@ -1621,13 +1670,12 @@ class RepricingEngine:
                     big_gap_steps_taken += 1
             elif ean in no_competitor:
                 # No seller found at all (we're the only seller and our offer
-                # is "Niet te koop" - too expensive). Also exempt from the
-                # daily reset: without this the price snaps back to (near)
-                # full every morning, which is exactly what keeps the article
-                # stuck as "te duur". Normal EUR0.50 steps - there is no
-                # competitor price to close a gap toward, just the floor.
-                baseline_klantprijs = last_published.get(ean, original_klantprijs)
-                step = 0.50
+                # is "Niet te koop" - too expensive). Straight to the floor
+                # and stay there, same as the morning run does (31 Dec; before
+                # that EUR0.50 steps, which kept it hidden for days longer).
+                adjustments[ean] = self._bodem_klantprijs(ean)
+                at_minimum += 1
+                continue
             else:
                 # Normal EAN: continue within the day, or reset fresh on a new day
                 baseline_klantprijs = original_klantprijs if is_new_day else last_published.get(ean, original_klantprijs)
@@ -1722,6 +1770,14 @@ class RepricingEngine:
         op_de_bodem = 0
         volglijst_erbij = set()
 
+        # Hidden articles (31 Dec): since mid-November bol.com answers "search
+        # status 404" instead of a page without products when it hides an
+        # article, so nothing reached the bodemlijst anymore. One morning is
+        # not enough proof (10 of the measured cases were back the next day):
+        # it has to be hidden in the previous morning run too.
+        vorige = self._vorige_verborgen()
+        nieuw_verborgen = []
+
         candidates = (set(self.products.keys()) | big_gap.keys() | master_tracked
                       | no_competitor) - set(frozen.keys())
         candidates = {ean for ean in candidates if ean in self.bliving_klantprijzen}
@@ -1752,6 +1808,8 @@ class RepricingEngine:
                     op_de_bodem += 1
                     time.sleep(0.3)
                     continue
+                if error == self.VERBORGEN_FOUT and ean in vorige:
+                    nieuw_verborgen.append(ean)  # decided after the loop
                 # Hold the last published (reduced) klantprijs instead of
                 # dropping the EAN from `adjustments` - a dropped EAN gets
                 # regenerated at the fresh FULL klantprijs, silently
@@ -1802,6 +1860,20 @@ class RepricingEngine:
             if (i + 1) % 50 == 0:
                 print(f"   {i+1}/{len(candidates)} checked...")
 
+        if len(nieuw_verborgen) > self.VERBORGEN_MAX:
+            # Far more than ever seen (max 4 a day): bol.com trouble or our
+            # shop is off, not a price problem. Do not touch any price.
+            print(f"[MATCH] Bodemlijst: {len(nieuw_verborgen)} artikelen 2 ochtenden verborgen, meer dan "
+                  f"{self.VERBORGEN_MAX} - niets toegevoegd, eerst uitzoeken")
+        else:
+            for ean in nieuw_verborgen:
+                adjustments[ean] = self._bodem_klantprijs(ean)
+                no_competitor.add(ean)
+                big_gap.pop(ean, None)
+            if nieuw_verborgen:
+                print(f"[MATCH] Bodemlijst: {len(nieuw_verborgen)} erbij (2 ochtenden verborgen bij bol): "
+                      f"{', '.join(sorted(nieuw_verborgen))}")
+
         # Newly-won EANs must be merged into frozen BEFORE the XML is
         # generated: the match loop deliberately skips winners (they go to
         # newly_won, not adjustments), so without this merge the XML would
@@ -1846,9 +1918,9 @@ class RepricingEngine:
         # Persist which EANs failed their check (with error) so recurring
         # failures are visible across days - ~60/day since 22 July, suspicion:
         # a fixed group of delisted articles rather than rate limiting.
-        if failed_eans:
-            self.upload_json_to_github({"date": date.today().isoformat(),
-                                        "failed": failed_eans}, "failed_checks.json")
+        # Always written, also when empty: the next morning compares with it.
+        self.upload_json_to_github({"date": date.today().isoformat(),
+                                    "failed": failed_eans}, "failed_checks.json")
 
         print(f"\n[MATCH] Matched (undercut competitor): {len(adjustments) - len(frozen)}")
         print(f"[MATCH] Already winning (frozen now): {len(newly_won)}")

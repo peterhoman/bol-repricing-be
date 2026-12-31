@@ -13,6 +13,10 @@ e.g. Peter's own machine - bol.com blocks buybox checks from cloud IPs).
 2. Checks every FROZEN EAN: does it still have the buybox? If a competitor
    undercut it since it was frozen, UNFREEZE it so the tool resumes
    reducing its price again from where it's currently held.
+   If bol.com does not show the article at all in two syncs in a row, it is
+   hidden because it is too expensive: move it to no_competitor.json, which
+   puts it on the floor price (31 Dec; before that it stayed hidden at its
+   frozen price forever, some since mid-October).
 
 Usage:
     python src/sync_buybox.py
@@ -24,6 +28,7 @@ import json
 import time
 import base64
 import requests
+from datetime import date
 from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -193,23 +198,46 @@ def main():
 
     print(f"\n[2/2] Re-checking {len(frozen)} frozen articles - did any LOSE the buybox?")
     lost_buybox = []
+    vorige = engine._vorige_verborgen("verborgen_vast.json")
+    verborgen = []
     for i, ean in enumerate(frozen):
         result = engine.check_buybox(ean, session)
         if result.get("found") and not result.get("has_buybox"):
             lost_buybox.append(ean)
+        # Not in the feed = no stock, so bol.com rightly shows nothing: skip.
+        elif result.get("error") == engine.VERBORGEN_FOUT and ean in engine.bliving_klantprijzen:
+            verborgen.append(ean)
         time.sleep(0.3)
         if (i + 1) % 50 == 0:
             print(f"   {i+1}/{len(frozen)} checked...")
 
     print(f"   -> {len(lost_buybox)} article(s) LOST the buybox - unfreezing")
 
+    naar_bodem = sorted(set(verborgen) & vorige)
+    if len(naar_bodem) > engine.VERBORGEN_MAX:
+        print(f"[DONE] Verborgen: {len(naar_bodem)} vaste artikelen 2 dagen weg bij bol, meer dan "
+              f"{engine.VERBORGEN_MAX} - niets aangepast, eerst uitzoeken")
+        naar_bodem = []
+    if naar_bodem and not upload_json(sorted(no_competitor | set(naar_bodem)), "no_competitor.json",
+                                      f"Sync: {len(naar_bodem)} hidden frozen EANs to the floor"):
+        # Unfreezing without being on the list would mean the full price.
+        print("[DONE] Verborgen: bodemlijst opslaan mislukt - vaste prijzen blijven staan")
+        naar_bodem = []
+    print(f"[DONE] Verborgen: {len(verborgen)} vaste artikelen niet zichtbaar bij bol, "
+          f"{len(naar_bodem)} naar de bodemprijs (2 dagen achter elkaar)"
+          f"{': ' + ', '.join(naar_bodem) if naar_bodem else ''}")
+    upload_json({"date": date.today().isoformat(),
+                 "failed": {ean: engine.VERBORGEN_FOUT for ean in sorted(verborgen)}},
+                "verborgen_vast.json", f"Sync: {len(verborgen)} hidden frozen EANs")
+
     # Apply changes
     frozen.update(new_wins)
-    for ean in lost_buybox:
+    for ean in lost_buybox + naar_bodem:
         del frozen[ean]
 
     upload_json(frozen, "frozen.json",
-                f"Sync: +{len(new_wins)} new winners, -{len(lost_buybox)} lost buybox")
+                f"Sync: +{len(new_wins)} new winners, -{len(lost_buybox)} lost buybox, "
+                f"-{len(naar_bodem)} hidden")
 
     # New winners must also leave the CSV immediately: the CSV predates these
     # wins, and the cloud auto-unfreeze would otherwise read "frozen but still
@@ -231,11 +259,11 @@ def main():
         add_eans_to_csv(not_in_csv)
         print(f"   Re-added {len(not_in_csv)} EAN(s) to CSV (they'd dropped out while frozen)")
 
-    if new_wins or lost_buybox or big_gap_added or big_gap_cleared:
+    if new_wins or lost_buybox or naar_bodem or big_gap_added or big_gap_cleared:
         trigger_workflow()
 
     print(f"\n[DONE] Frozen total now: {len(frozen)} "
-          f"(+{len(new_wins)} new, -{len(lost_buybox)} unfrozen)")
+          f"(+{len(new_wins)} new, -{len(lost_buybox)} unfrozen, -{len(naar_bodem)} hidden)")
     print(f"[DONE] Big-gap total now: {len(big_gap)} "
           f"(+{len(big_gap_added)} new, -{len(big_gap_cleared) + len(won_and_was_big_gap)} cleared)")
 
