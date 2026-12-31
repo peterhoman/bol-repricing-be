@@ -1,22 +1,5 @@
 [
   {
-    "task": "morning",
-    "started": "2026-12-16T09:00:05",
-    "duration_s": 307,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[CSV] Dated file 20260920_bolcom_productinformatie.csv is older than the canonical CSV - left alone",
-      "[FEED] Downloading B-Living feed...",
-      "[MATCH] Checking 224 active EAN(s) for immediate price-matching...",
-      "[MATCH] Matched (undercut competitor): 224",
-      "[MATCH] Already winning (frozen now): 0",
-      "[MATCH] Hit minimum price floor: 178",
-      "[MATCH] Check failed: 14",
-      "[MATCH] No-competitor (exempt from daily reset): 31"
-    ]
-  },
-  {
     "task": "probe_start",
     "started": "2026-12-16T10:45:01",
     "duration_s": 154,
@@ -746,6 +729,27 @@
     "result": "ok",
     "summary": [
       "[WINKEL DICHT] sync overgeslagen: pauze vanaf 28-12 (levertijd tijdelijk 4-8 dagen (oud en nieuw)) - sync zou bevroren artikelen ontdooien, optimize zou verhogen zonder zeker koopblok. Bevroren prijzen blijven staan."
+    ]
+  },
+  {
+    "task": "morning",
+    "started": "2026-12-31T09:00:05",
+    "duration_s": 328,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[CSV] Dated file 20260920_bolcom_productinformatie.csv is older than the canonical CSV - left alone",
+      "[FEED] Downloading B-Living feed...",
+      "[FEED] Artikelen met -D aangevuld: 0x oude EAN, 79x oude foto",
+      "[FEED] Dubbele EAN hersteld: 7003GFBC02 (8717266005862 -> 8717266325083)",
+      "[FEED] 1 artikelen overgeslagen: klantprijs ontbreekt of is ongeldig",
+      "[MATCH] Checking 252 active EAN(s) for immediate price-matching...",
+      "[MATCH] Matched (undercut competitor): 240",
+      "[MATCH] Already winning (frozen now): 12",
+      "[MATCH] Hit minimum price floor: 174",
+      "[MATCH] Check failed: 33",
+      "[MATCH] No-competitor (exempt from daily reset): 37",
+      "[MATCH] Bodemlijst: 31 op de bodemprijs gehouden, 3 eraf (andere verkoper)"
     ]
   }
 ]
