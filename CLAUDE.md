@@ -1250,6 +1250,10 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
      logregel (dan is er waarschijnlijk iets met bol zelf).
    - Getest samen met het vasthouden van de EAN's: 55/55, andere artikelen
      exact dezelfde prijs, niets onder de bodem.
+   - Eerste run 52979158371 (31/12 15:10): groen, drie oude EAN's in de XML,
+     hele bodemlijst op de bodemprijs, vaste prijzen gelijk, audit schoon.
+     De ochtendtaak en de sync ermee draaien vanaf 1/1; eerste bevroren
+     artikelen naar de bodem op 2/1.
    - NL heeft A sinds 31/12 10:00 live, met stappen van €0,50, en bouwt B
      niet (16 van hun 255 bevroren zijn verborgen, nu geen voordeel).
 
