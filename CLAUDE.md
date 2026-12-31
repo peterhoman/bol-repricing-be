@@ -456,11 +456,11 @@ De map is sinds 12/9 weer netjes aan de tak `main` van
   vanuit deze map commit en pusht, overschrijft de echte data met een oude
   versie — op 12/9 was de lokale `frozen.json` 3 bytes (`{}`) tegen 3754 op
   GitHub: één `git add -A` en de hele bevroren-lijst was weg geweest.
-  Dit zijn ze (15 stuks): `frozen.json`, `master_tracked.json`,
+  Dit zijn ze (16 stuks): `frozen.json`, `master_tracked.json`,
   `big_gap.json`, `state.json`, `no_competitor.json`, `failed_checks.json`,
   `audit_report.json`, `automation_log.json`, `probe_history.json`,
   `probe_started.json`, `frozen_probe_backup.json`, `bliving_cache.json` (sinds 21/10),
-  `artikel_geheugen.json` (sinds 30/12),
+  `artikel_geheugen.json` (sinds 30/12), `verborgen_vast.json` (sinds 31/12),
   `bolcom_productinformatie.csv`, `repricing_current.xml`. Plus Peters
   handmatige uploads `Export.xlsx` en `bolcom_productinformatie.xlsx`.
   **Ze staan bewust NIET in `.gitignore`** — de scripts hebben ze juist op
@@ -1144,7 +1144,8 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    koop" met 1 van 5 prijssterren; Peter: allemaal te duur. Vijf ervan
    stonden sinds 16/10 bevroren op de volle prijs. **Gat in het systeem:**
    toont bol een bevroren artikel niet (404), dan telt dat als mislukte
-   check, dus het ontdooit nooit en zakt nooit. Alle 11 op de bodem gezet:
+   check, dus het ontdooit nooit en zakt nooit (**gedicht op 31/12, zie
+   punt 10 B**). Alle 11 op de bodem gezet:
    één run in `frozen.json` op de bodemprijs (52603677226), daarna eruit.
    De 7 die bol niet toont staan nu in `no_competitor.json` (geen dagelijkse
    reset, blijven op de bodem); de 4 met een andere verkoper volgen de
@@ -1192,6 +1193,21 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    zichtbaar: 8716522083057 en 8718483100101.
    Poef konijnenvacht QXPKM (8716522088847): sinds 30/12 van bol BE af
    (16:24 nagekeken; Peter haalde de punt uit de Channable-regel).
+   **31/12:** alle 80 "-D" hebben hun oude EAN terug in de feed. De foto's
+   nog niet: 79 hebben nog het logo en worden door ons aangevuld. De oude
+   nummers van de banken 7027GSM9121/9802 zijn weg, dus geen dubbele EAN.
+   7003GFBC02 heeft in de feed nog de verkeerde EAN; wij zetten hem recht.
+   **Oude EAN vasthouden (LIVE sinds 31/12 14:43, commit fc2c669d, Peters
+   ja):** drie kussens kregen op 31/12 een nieuwe EAN: 7003GFBS21
+   (8717266386343 → 8717266006531), 7003GGRA05 (8717266433382 →
+   8717266009020), 7003GGRH33 (8717266001659 → 8717266009365). Bol BE kende
+   de nieuwe op 31/12 10:07 niet (404); ons aanbod stond er mét koopblok
+   onder de oude. `EAN_VASTHOUDEN` geeft daarom de oude EAN door, alleen als
+   de feed precies de nieuwe geeft en de oude nergens anders staat. Zet
+   B-Living de oude terug of sturen ze weer een andere, dan volgen we de
+   feed. Logregel `[FEED] Oude EAN vastgehouden: ...`. De EAN-vraag (ook
+   7003GFBC02) ligt bij Inkoop van B-Living. **Blijkt de nieuwe toch goed,
+   haal dan die regel uit `EAN_VASTHOUDEN`** (live = Peters ja).
 10. **Bodemlijst blijft op de bodem (LIVE sinds 31/12 00:50, commit
    b45cc1a7, Peters ja).** Fout: `match_competitor_prices` (09:00) keek alleen
    naar CSV + big_gap + master_tracked. Wat alleen in `no_competitor.json`
@@ -1209,10 +1225,33 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    hoger; dat is normaal. Getest 21/21 met echte gegevens, andere artikelen
    exact gelijk. Zes artikelen op 31/12 opnieuw op de bodem gezet (run
    52865189544).
-   **Nog open (alleen gezien, niet gevraagd):** nieuwe verborgen artikelen
-   komen sinds half november niet meer op de lijst: bol geeft nu "search
-   status 404" in plaats van "no product url", en de code let alleen op die
-   laatste tekst. Op 30/12 ging het om 11 gevolgde artikelen.
+   Ochtendtaak 31/12 09:00 goed: 31 op de bodem gehouden, 3 van de lijst
+   (andere verkoper), 12 nieuwe koopblokken, 165 bevroren.
+   **Verborgen artikelen gaan vanzelf naar de bodem (LIVE sinds 31/12
+   14:43, commit fc2c669d, Peters ja).** Bol geeft sinds 19/11 "search
+   status 404" in plaats van "no product url"; de code lette alleen op dat
+   laatste, dus er kwam niets meer op de lijst.
+   - **A, gevolgde artikelen (ochtendtaak):** twee ochtenden 404 → op
+     `no_competitor.json`, uit `big_gap`, meteen op de bodemprijs. De vorige
+     ochtend komt uit `failed_checks.json` (wordt nu ook geschreven als hij
+     leeg is). Logregel `[MATCH] Bodemlijst: n erbij (2 ochtenden verborgen
+     bij bol)`.
+   - **B, bevroren artikelen (sync 14:15):** twee middagen 404 → op de
+     bodemlijst en uit `frozen.json`, alleen als het artikel in de
+     B-Living-feed staat (anders is het gewoon uitverkocht). Eerst de lijst
+     opslaan, dan pas ontdooien: mislukt het opslaan, dan blijft de vaste
+     prijs. Onthouden in `verborgen_vast.json`; **zonder dat bestand op
+     GitHub stopt de sync** (valkuil 14). Logregel `[DONE] Verborgen: ...`.
+   - De cloud-run zet de hele bodemlijst in één keer op de bodemprijs in
+     plaats van €0,50 per run.
+   - Waarom twee keer: over 2/11-31/12 duurden 10 reeksen maar één ochtend.
+     De vorige keer telt alleen als die 1-3 dagen terug is; dezelfde dag of
+     een 403 telt niet. Rem: meer dan 20 tegelijk = niets doen, alleen een
+     logregel (dan is er waarschijnlijk iets met bol zelf).
+   - Getest samen met het vasthouden van de EAN's: 55/55, andere artikelen
+     exact dezelfde prijs, niets onder de bodem.
+   - NL heeft A sinds 31/12 10:00 live, met stappen van €0,50, en bouwt B
+     niet (16 van hun 255 bevroren zijn verborgen, nu geen voordeel).
 
 ### Samenwerking NL/BE
 
