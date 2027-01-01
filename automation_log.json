@@ -1,22 +1,5 @@
 [
   {
-    "task": "morning",
-    "started": "2026-12-17T09:00:05",
-    "duration_s": 296,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[CSV] Dated file 20260920_bolcom_productinformatie.csv is older than the canonical CSV - left alone",
-      "[FEED] Downloading B-Living feed...",
-      "[MATCH] Checking 214 active EAN(s) for immediate price-matching...",
-      "[MATCH] Matched (undercut competitor): 213",
-      "[MATCH] Already winning (frozen now): 1",
-      "[MATCH] Hit minimum price floor: 176",
-      "[MATCH] Check failed: 13",
-      "[MATCH] No-competitor (exempt from daily reset): 31"
-    ]
-  },
-  {
     "task": "probe_start",
     "started": "2026-12-17T10:45:01",
     "duration_s": 172,
@@ -745,6 +728,28 @@
     "result": "ok",
     "summary": [
       "[WINKEL DICHT] sync overgeslagen: pauze vanaf 28-12 (levertijd tijdelijk 4-8 dagen (oud en nieuw)) - sync zou bevroren artikelen ontdooien, optimize zou verhogen zonder zeker koopblok. Bevroren prijzen blijven staan."
+    ]
+  },
+  {
+    "task": "morning",
+    "started": "2027-01-01T09:00:05",
+    "duration_s": 341,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[CSV] Dated file 20260920_bolcom_productinformatie.csv is older than the canonical CSV - left alone",
+      "[FEED] Downloading B-Living feed...",
+      "[FEED] Artikelen met -D aangevuld: 95x oude EAN, 174x oude foto",
+      "[FEED] Oude EAN vastgehouden: 7003GFBS21, 7003GGRA05, 7003GGRH33",
+      "[FEED] Dubbele EAN hersteld: 7003GFBC02 (8717266005862 -> 8717266325083)",
+      "[MATCH] Checking 254 active EAN(s) for immediate price-matching...",
+      "[MATCH] Bodemlijst: 12 erbij (2 ochtenden verborgen bij bol): 3700837155283, 3700837155580, 3700837161345, 3700837161598, 3700837161994, 3700837165299, 8716522045079, 8716522045697, 8717266051555, 8717266342141, 8717266373077, 8717266373107",
+      "[MATCH] Matched (undercut competitor): 252",
+      "[MATCH] Already winning (frozen now): 2",
+      "[MATCH] Hit minimum price floor: 184",
+      "[MATCH] Check failed: 35",
+      "[MATCH] No-competitor (exempt from daily reset): 49",
+      "[MATCH] Bodemlijst: 31 op de bodemprijs gehouden, 0 eraf (andere verkoper)"
     ]
   }
 ]
