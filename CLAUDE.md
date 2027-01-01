@@ -1208,9 +1208,13 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    zijn 19 display-banners (7171...) en schilderijen (7705/7805); steekproef:
    ook zonder "-D" toont bol die niet (3 van 3 en 12 van 12), dus het ligt
    niet aan het nieuwe nummer. Van de andere 9 is de reden onbekend.
-   **Idee, niet besloten:** zulke artikelen stonden nooit in een export en
-   worden dus niet gevolgd; ze blijven op de volle prijs verborgen. Hoeveel
-   het er in de hele lijst zijn is niet gemeten.
+   **Verklaring van Peter (1/1): bewust uitgesloten in de Channable-regels**,
+   omdat er te weinig informatie is (CE-keuring) of omdat ze te groot zijn om
+   te versturen. Ook alle lampen. Wij bieden ze dus niet aan; bol verbergt ze niet om de
+   prijs. Ze staan wel gewoon in onze XML. Niet onderzoeken en geen
+   steekproef doen. Bij "404 op bol" dus eerst denken aan zo'n uitsluiting
+   als het artikel nooit in een export stond. Welke artikelen precies zijn
+   uitgesloten, staat alleen in Channable.
    **Oude EAN vasthouden (LIVE sinds 31/12 14:43, commit fc2c669d, Peters
    ja):** drie kussens kregen op 31/12 een nieuwe EAN: 7003GFBS21
    (8717266386343 → 8717266006531), 7003GGRA05 (8717266433382 →
@@ -1270,6 +1274,14 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
      artikelen naar de bodem op 2/1.
    - Eerste ochtendtaak ermee 1/1 09:00 goed: 12 erbij, alle 43 op de bodem,
      niets eronder, drie kussens op bol te koop met ons koopblok.
+   - Eerste optimize en sync na de pauze, 1/1: optimize 6 verhoogd
+     (+EUR5,74), 31 overgeslagen (onbekend 15), 2 mislukt. Sync 16 nieuw, 2
+     kwijt, 167 bevroren. Twee bevroren artikelen verborgen (eerste middag,
+     nog niets veranderd): 8717266432767 en de konijnenvacht-poef
+     8716522088847. Die poef is door Peter zelf in Channable uitgesloten
+     (punt 9); dat hij op 2/1 naar de bodemlijst gaat is dus normaal en
+     heeft geen gevolg zolang hij uitgesloten blijft. Zet Peter hem weer
+     aan, dan begint hij op de bodemprijs.
    - NL heeft A sinds 31/12 10:00 live, met stappen van €0,50, en bouwt B
      niet (16 van hun 255 bevroren zijn verborgen, nu geen voordeel).
 
