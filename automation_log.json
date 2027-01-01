@@ -1,15 +1,5 @@
 [
   {
-    "task": "probe_check",
-    "started": "2026-12-17T12:15:01",
-    "duration_s": 1,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[DONE] No probes currently in progress"
-    ]
-  },
-  {
     "task": "sync",
     "started": "2026-12-17T14:15:01",
     "duration_s": 490,
@@ -753,6 +743,16 @@
       "[FEED] Dubbele EAN hersteld: 7003GFBC02 (8717266005862 -> 8717266325083)",
       "[DONE] Verhoogd: 6 artikelen (+EUR5.74 per verkoopcyclus) | ongemoeid: 99 | overgeslagen (concurrent niet trager): 31 | check mislukt: 2",
       "[DONE] Overgeslagen per levertijd-oordeel: onbekend 15, sneller 9, gelijk 7"
+    ]
+  },
+  {
+    "task": "probe_check",
+    "started": "2027-01-01T12:15:02",
+    "duration_s": 1,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[DONE] No probes currently in progress"
     ]
   }
 ]
