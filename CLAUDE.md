@@ -1105,6 +1105,10 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    uploaden van de XML. De XML was er toch op gekomen (commit 002effa5,
    14:10); alleen `state.json` is die run overgeslagen. Run van 15:10 groen.
    Geen schade.
+   **1/1/2027, 14 bevroren artikelen los door de nieuwe export** (165 -> 153, 2
+   nieuw): bij 10 heeft Sky Home & Living het koopblok (nieuw in ons
+   dossier), EUR1,08-9,17 onder onze bodem; MIEK-België 2, Lily sparkx BE 1,
+   ook onder de bodem. Eén is al terug (8716522078350). Geen wijziging.
 8. **41 Sun Arts-artikelen zonder EAN in de feed (sinds 29/12, gemeld door
    de B-living-feedchat, gemeten 14:10):** artikelnummer kreeg "-D"
    (440013 -> 440013-D) en het EAN-veld is leeg; titel, prijs en voorraad
@@ -1197,6 +1201,16 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
    nog niet: 79 hebben nog het logo en worden door ons aangevuld. De oude
    nummers van de banken 7027GSM9121/9802 zijn weg, dus geen dubbele EAN.
    7003GFBC02 heeft in de feed nog de verkeerde EAN; wij zetten hem recht.
+   **1/1:** 95 "-D" erbij (nu 175), weer zonder EAN en met logo; alle 95
+   aangevuld, EAN, foto en voorraad gelijk aan 31/12. Op bol.com 09:29: 133 van
+   de 175 van ons, alle met de goede prijs. Van de eerste 80: 66 wel, 9 alleen
+   andere verkopers, 5 verborgen. Van de 95: 67 wel, 28 verborgen. Van die 28
+   zijn 19 display-banners (7171...) en schilderijen (7705/7805); steekproef:
+   ook zonder "-D" toont bol die niet (3 van 3 en 12 van 12), dus het ligt
+   niet aan het nieuwe nummer. Van de andere 9 is de reden onbekend.
+   **Idee, niet besloten:** zulke artikelen stonden nooit in een export en
+   worden dus niet gevolgd; ze blijven op de volle prijs verborgen. Hoeveel
+   het er in de hele lijst zijn is niet gemeten.
    **Oude EAN vasthouden (LIVE sinds 31/12 14:43, commit fc2c669d, Peters
    ja):** drie kussens kregen op 31/12 een nieuwe EAN: 7003GFBS21
    (8717266386343 → 8717266006531), 7003GGRA05 (8717266433382 →
@@ -1254,6 +1268,8 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
      hele bodemlijst op de bodemprijs, vaste prijzen gelijk, audit schoon.
      De ochtendtaak en de sync ermee draaien vanaf 1/1; eerste bevroren
      artikelen naar de bodem op 2/1.
+   - Eerste ochtendtaak ermee 1/1 09:00 goed: 12 erbij, alle 43 op de bodem,
+     niets eronder, drie kussens op bol te koop met ons koopblok.
    - NL heeft A sinds 31/12 10:00 live, met stappen van €0,50, en bouwt B
      niet (16 van hun 255 bevroren zijn verborgen, nu geen voordeel).
 
