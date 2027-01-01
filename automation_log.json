@@ -1,17 +1,5 @@
 [
   {
-    "task": "probe_start",
-    "started": "2026-12-17T10:45:01",
-    "duration_s": 172,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[FEED] Downloading B-Living feed...",
-      "[DONE] Verhoogd: 4 artikelen (+EUR12.70 per verkoopcyclus) | ongemoeid: 116 | overgeslagen (concurrent niet trager): 32 | check mislukt: 11",
-      "[DONE] Overgeslagen per levertijd-oordeel: onbekend 21, sneller 9, gelijk 2"
-    ]
-  },
-  {
     "task": "probe_check",
     "started": "2026-12-17T12:15:01",
     "duration_s": 1,
@@ -750,6 +738,21 @@
       "[MATCH] Check failed: 35",
       "[MATCH] No-competitor (exempt from daily reset): 49",
       "[MATCH] Bodemlijst: 31 op de bodemprijs gehouden, 0 eraf (andere verkoper)"
+    ]
+  },
+  {
+    "task": "probe_start",
+    "started": "2027-01-01T10:45:02",
+    "duration_s": 171,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[FEED] Downloading B-Living feed...",
+      "[FEED] Artikelen met -D aangevuld: 95x oude EAN, 174x oude foto",
+      "[FEED] Oude EAN vastgehouden: 7003GFBS21, 7003GGRA05, 7003GGRH33",
+      "[FEED] Dubbele EAN hersteld: 7003GFBC02 (8717266005862 -> 8717266325083)",
+      "[DONE] Verhoogd: 6 artikelen (+EUR5.74 per verkoopcyclus) | ongemoeid: 99 | overgeslagen (concurrent niet trager): 31 | check mislukt: 2",
+      "[DONE] Overgeslagen per levertijd-oordeel: onbekend 15, sneller 9, gelijk 7"
     ]
   }
 ]
