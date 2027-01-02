@@ -1282,6 +1282,18 @@ workflow-mails tijdens zo'n storing zijn dus bewust en veilig.
      (punt 9); dat hij op 2/1 naar de bodemlijst gaat is dus normaal en
      heeft geen gevolg zolang hij uitgesloten blijft. Zet Peter hem weer
      aan, dan begint hij op de bodemprijs.
+   - **Tweede sync 2/1: B werkt.** Poef 8716522088847 (318,01 -> 291,54) en
+     vliegengordijn 8717266432767 (84,95 -> 77,89) uit `frozen.json`, op de
+     bodemlijst en op de bodemprijs; andere vaste prijzen gelijk, audit
+     schoon. 3700837100290 is nu één middag verborgen. Ochtendtaak: 1 erbij
+     (8014772136500). Sync 6 nieuw, 0 kwijt; stand 157 bevroren. 5 van de 6
+     op 1/1 verhoogde artikelen zijn nog bevroren.
+   - **2/1, 14 bevroren los door de export (186 artikelen):** 5 waren om
+     14:15 al terug (tegen toonies-woondeco). De andere 9: Cammeraat 4,
+     toonies 2, Cactula, Sky Home & Living en Buddy's Place. Bij 8 van de 9
+     zijn wij op onze bodem goedkoper (EUR0,69-2,30), maar de ander levert
+     rond 6/1 en wij uiterlijk 11/1 (bij Sky was de levertijd niet
+     leesbaar). Geen regelwijziging.
    - NL heeft A sinds 31/12 10:00 live, met stappen van €0,50, en bouwt B
      niet (16 van hun 255 bevroren zijn verborgen, nu geen voordeel).
 
